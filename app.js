@@ -9,7 +9,15 @@ let visao = 'todas';
 let atual = null;
 let aba = 'letra';
 let favoritos = new Set(ler('repertorio:favoritos', []));
-let evento = ler('repertorio:evento', []);
+let listas = ler('repertorio:listas', null);
+if (!Array.isArray(listas) || !listas.length) {
+  listas = [{ id: 'evento', nome: 'Lista do evento', musicas: ler('repertorio:evento', []) }];
+}
+let listaAtivaId = ler('repertorio:lista-ativa', listas[0].id);
+if (!listas.some((l) => l.id === listaAtivaId)) listaAtivaId = listas[0].id;
+const listaAtiva = () => listas.find((l) => l.id === listaAtivaId) || listas[0];
+let visualizacao = ler('repertorio:visualizacao', 'lista') === 'grade' ? 'grade' : 'lista';
+let ordenacao = ler('repertorio:ordenacao', 'musica') === 'artista' ? 'artista' : 'musica';
 let fonte = Number(ler('repertorio:fonte', 18)) || 18;
 let nomeUsuario = String(ler('repertorio:nome', '') || '');
 let tema = ['neon', 'samba', 'premium', 'azul'].includes(ler('repertorio:tema', 'neon')) ? ler('repertorio:tema', 'neon') : 'neon';
@@ -25,13 +33,17 @@ let travaTela = null;
 
 function persistir() {
   salvar('repertorio:favoritos', [...favoritos]);
-  salvar('repertorio:evento', evento);
+  salvar('repertorio:listas', listas);
+  salvar('repertorio:lista-ativa', listaAtivaId);
+  salvar('repertorio:evento', listas[0].musicas);
+  salvar('repertorio:visualizacao', visualizacao);
+  salvar('repertorio:ordenacao', ordenacao);
   salvar('repertorio:fonte', fonte);
   salvar('repertorio:velocidade', velocidade);
   salvar('repertorio:nome', nomeUsuario);
   salvar('repertorio:tema', tema);
   salvar('repertorio:aba-padrao', abaPadrao);
-  $('#qtd-evento').textContent = evento.length ? `(${evento.length})` : '';
+  $('#qtd-evento').textContent = listas.length > 1 ? `(${listas.length})` : (listaAtiva().musicas.length ? `(${listaAtiva().musicas.length})` : '');
   sincronizarConfig();
 }
 function sincronizarConfig() {
@@ -44,31 +56,50 @@ function sincronizarConfig() {
   document.querySelectorAll('[data-aba-padrao]').forEach((b) => b.classList.toggle('ativo', b.dataset.abaPadrao === abaPadrao));
   $('#cfg-fonte-rotulo').textContent = `${fonte}px`;
   $('#cfg-vel-rotulo').textContent = `Vel. ${velocidade}`;
+  document.querySelectorAll('[data-visualizacao]').forEach((b) => b.classList.toggle('ativo', b.dataset.visualizacao === visualizacao));
+  document.querySelectorAll('[data-ordenacao]').forEach((b) => b.classList.toggle('ativo', b.dataset.ordenacao === ordenacao));
 }
 function porId(id) { return musicas.find((m) => m.id === id); }
 
 function filtradas() {
   let base = musicas;
   if (visao === 'favoritos') base = base.filter((m) => favoritos.has(m.id));
-  if (visao === 'evento') base = evento.map(porId).filter(Boolean);
+  if (visao === 'evento') base = listaAtiva().musicas.map(porId).filter(Boolean);
+  else if (ordenacao === 'artista') base = [...base].sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'pt-BR') || a.title.localeCompare(b.title, 'pt-BR'));
   const termo = normalizar($('#busca').value.trim());
   if (!termo) return base;
   return base.filter((m) => normalizar(`${m.title} ${m.artist}`).includes(termo));
 }
 
+function renderSeletorListas() {
+  $('#seletor-listas').classList.toggle('oculto', visao !== 'evento');
+  const chips = $('#chips-listas');
+  chips.innerHTML = '';
+  listas.forEach((l) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = `${l.nome} (${l.musicas.length})`;
+    b.classList.toggle('ativo', l.id === listaAtivaId);
+    b.addEventListener('click', () => { listaAtivaId = l.id; persistir(); renderLista(); });
+    chips.append(b);
+  });
+  $('#lista-excluir').disabled = listas.length <= 1;
+}
 function renderLista() {
+  renderSeletorListas();
   const lista = $('#lista');
+  lista.className = visualizacao === 'grade' ? 'lista grade' : 'lista';
   const itens = filtradas();
   lista.innerHTML = '';
   $('#status').textContent = visao === 'evento'
-    ? `${itens.length} música(s) na lista do evento, na ordem de tocar.`
+    ? `${itens.length} música(s) em “${listaAtiva().nome}”, na ordem de tocar.`
     : `${itens.length} de ${musicas.length} música(s).`;
   const vazio = $('#vazio');
   vazio.classList.toggle('oculto', itens.length > 0);
   vazio.textContent = visao === 'favoritos'
     ? 'Nenhum favorito ainda. Abra uma música e toque em “Favoritar”.'
     : visao === 'evento'
-      ? 'Lista do evento vazia. Abra uma música e toque em “Adicionar ao evento”.'
+      ? `“${listaAtiva().nome}” está vazio. Abra uma música e adicione a este repertório.`
       : 'Nenhuma música encontrada para essa busca.';
 
   itens.forEach((m, indice) => {
@@ -107,9 +138,10 @@ function renderLista() {
   });
 }
 function mover(indice, delta) {
+  const musicasLista = listaAtiva().musicas;
   const destino = indice + delta;
-  if (destino < 0 || destino >= evento.length) return;
-  [evento[indice], evento[destino]] = [evento[destino], evento[indice]];
+  if (destino < 0 || destino >= musicasLista.length) return;
+  [musicasLista[indice], musicasLista[destino]] = [musicasLista[destino], musicasLista[indice]];
   persistir(); renderLista();
 }
 
@@ -252,7 +284,17 @@ function renderDetalhe() {
   $('#d-tom').textContent = atual.musicalKey ? `Tom: ${atual.musicalKey}` : '';
   $('#d-intro').textContent = atual.introChord ? `Intro: ${atual.introChord}` : '';
   $('#d-favorito').textContent = favoritos.has(atual.id) ? '★ Favorito' : '☆ Favoritar';
-  $('#d-evento').textContent = evento.includes(atual.id) ? 'Remover do evento' : 'Adicionar ao evento';
+  const seletor = $('#d-lista-select');
+  seletor.innerHTML = '';
+  listas.forEach((l) => {
+    const op = document.createElement('option');
+    op.value = l.id; op.textContent = l.nome;
+    seletor.append(op);
+  });
+  seletor.value = listaAtivaId;
+  $('#d-evento').textContent = listaAtiva().musicas.includes(atual.id)
+    ? `✓ Em “${listaAtiva().nome}” · remover`
+    : `Adicionar a “${listaAtiva().nome}”`;
   $('#aba-letra').classList.toggle('ativo', aba === 'letra');
   $('#aba-cifra').classList.toggle('ativo', aba === 'cifra');
   const texto = $('#d-texto');
@@ -293,6 +335,29 @@ $('#cfg-fonte-menor').addEventListener('click', () => { fonte = Math.max(14, fon
 $('#cfg-fonte-maior').addEventListener('click', () => { fonte = Math.min(34, fonte + 2); persistir(); });
 $('#cfg-vel-menor').addEventListener('click', () => { velocidade = Math.max(1, velocidade - 1); persistir(); atualizarRolagem(); });
 $('#cfg-vel-maior').addEventListener('click', () => { velocidade = Math.min(10, velocidade + 1); persistir(); atualizarRolagem(); });
+document.querySelectorAll('[data-visualizacao]').forEach((b) => b.addEventListener('click', () => { visualizacao = b.dataset.visualizacao; persistir(); renderLista(); }));
+document.querySelectorAll('[data-ordenacao]').forEach((b) => b.addEventListener('click', () => { ordenacao = b.dataset.ordenacao; persistir(); renderLista(); }));
+$('#lista-nova').addEventListener('click', () => {
+  const nome = (prompt('Nome do novo repertório (ex.: Show Itupeva):') || '').trim();
+  if (!nome) return;
+  const nova = { id: `lista-${Date.now()}`, nome, musicas: [] };
+  listas.push(nova);
+  listaAtivaId = nova.id;
+  persistir(); renderLista();
+});
+$('#lista-renomear').addEventListener('click', () => {
+  const nome = (prompt('Novo nome do repertório:', listaAtiva().nome) || '').trim();
+  if (!nome) return;
+  listaAtiva().nome = nome;
+  persistir(); renderLista();
+});
+$('#lista-excluir').addEventListener('click', () => {
+  if (listas.length <= 1) return;
+  if (!confirm(`Excluir o repertório “${listaAtiva().nome}”? As músicas continuam no app, só sai esta lista.`)) return;
+  listas = listas.filter((l) => l.id !== listaAtivaId);
+  listaAtivaId = listas[0].id;
+  persistir(); renderLista();
+});
 $('#busca').addEventListener('input', renderLista);
 $('#voltar').addEventListener('click', () => mostrarVisao(visao === 'ajuda' || visao === 'config' ? 'todas' : visao));
 $('#aba-letra').addEventListener('click', () => { pararRolagem(); aba = 'letra'; renderDetalhe(); $('#d-texto').scrollTop = 0; });
@@ -317,8 +382,10 @@ $('#d-favorito').addEventListener('click', () => {
   favoritos.has(atual.id) ? favoritos.delete(atual.id) : favoritos.add(atual.id);
   persistir(); renderDetalhe();
 });
+$('#d-lista-select').addEventListener('change', (e) => { listaAtivaId = e.target.value; persistir(); renderDetalhe(); });
 $('#d-evento').addEventListener('click', () => {
-  evento = evento.includes(atual.id) ? evento.filter((id) => id !== atual.id) : [...evento, atual.id];
+  const l = listaAtiva();
+  l.musicas = l.musicas.includes(atual.id) ? l.musicas.filter((id) => id !== atual.id) : [...l.musicas, atual.id];
   persistir(); renderDetalhe();
 });
 $('#fonte-menor').addEventListener('click', () => { fonte = Math.max(14, fonte - 2); persistir(); renderDetalhe(); });

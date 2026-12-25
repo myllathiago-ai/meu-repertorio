@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <header class="topo">
@@ -26,7 +26,7 @@
 <nav class="abas-principais" aria-label="Seções">
   <button type="button" data-visao="todas" class="ativo">Todas</button>
   <button type="button" data-visao="favoritos">Favoritos</button>
-  <button type="button" data-visao="evento">Lista do evento <span id="qtd-evento"></span></button>
+  <button type="button" data-visao="evento">Meus repertórios <span id="qtd-evento"></span></button>
   <button type="button" data-visao="ajuda">Instalar / ajuda</button>
   <button type="button" data-visao="config">Configurações</button>
 </nav>
@@ -37,6 +37,18 @@
       <span class="sr">Buscar por música ou artista</span>
       <input id="busca" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música ou artista…">
     </label>
+    <div id="seletor-listas" class="seletor-listas oculto">
+      <div id="chips-listas" class="chips-listas"></div>
+      <div class="acoes-listas">
+        <button id="lista-nova" class="btn" type="button">＋ Novo repertório</button>
+        <button id="lista-renomear" class="btn" type="button">Renomear</button>
+        <button id="lista-excluir" class="btn" type="button">Excluir</button>
+      </div>
+    </div>
+    <div class="visualizacao" aria-label="Modo de visualização">
+      <button type="button" data-visualizacao="lista">☰ Lista</button>
+      <button type="button" data-visualizacao="grade">▦ Grade</button>
+    </div>
     <p id="status" role="status"></p>
     <ul id="lista" class="lista"></ul>
     <p id="vazio" class="vazio oculto"></p>
@@ -55,7 +67,7 @@
       <li>Toque em <strong>Compartilhar</strong>.</li>
       <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
     </ol>
-    <p>Na primeira versão, amigos apenas visualizam o repertório. Favoritos e lista do evento ficam salvos só neste aparelho.</p>
+    <p>Na primeira versão, amigos apenas visualizam o repertório. Favoritos e seus repertórios ficam salvos só neste aparelho.</p>
   </section>
 
   <section id="visao-config" class="config oculto">
@@ -96,6 +108,20 @@
         <button id="cfg-vel-maior" class="btn" type="button" aria-label="Aumentar velocidade padrão">+</button>
       </div>
     </div>
+    <div class="config-campo">
+      <span>Visualização das músicas</span>
+      <div class="segmentado">
+        <button type="button" data-visualizacao="lista">☰ Lista</button>
+        <button type="button" data-visualizacao="grade">▦ Grade</button>
+      </div>
+    </div>
+    <div class="config-campo">
+      <span>Ordenar por</span>
+      <div class="segmentado">
+        <button type="button" data-ordenacao="musica">Música</button>
+        <button type="button" data-ordenacao="artista">Artista</button>
+      </div>
+    </div>
     <p class="config-nota">As configurações ficam salvas só neste aparelho. Cada pessoa que usar o link configura do seu jeito.</p>
   </section>
 
@@ -106,6 +132,7 @@
     <p class="meta"><span id="d-tom"></span><span id="d-intro"></span></p>
     <div class="acoes">
       <button id="d-favorito" class="btn" type="button"></button>
+      <select id="d-lista-select" aria-label="Repertório"></select>
       <button id="d-evento" class="btn" type="button"></button>
     </div>
     <div class="fonte" aria-label="Tamanho da fonte">
@@ -131,6 +158,6 @@
 </main>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 </body>
 </html>

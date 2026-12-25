@@ -205,3 +205,29 @@ pre.cifra{white-space:pre-wrap;overflow-x:hidden;overflow-wrap:anywhere}
 .ajuste .btn{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto);min-width:44px;padding:.55rem .7rem}
 .ajuste span{min-width:4.2rem;text-align:center}
 .config-nota{color:var(--muted);font-size:.92rem}
+
+.seletor-listas{margin:.2rem 0 .8rem}
+.chips-listas{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.3rem;scrollbar-width:none}
+.chips-listas::-webkit-scrollbar{display:none}
+.chips-listas button{
+  white-space:nowrap;color:var(--texto);font-weight:700;min-height:44px;
+  background:var(--vidro);border:1px solid var(--borda);border-radius:999px;padding:.55rem 1rem;
+}
+.chips-listas button.ativo{background:var(--grad);border-color:transparent;color:var(--grad-texto)}
+.acoes-listas{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.acoes-listas .btn{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto);min-height:40px;padding:.45rem .9rem}
+.visualizacao{display:flex;gap:.5rem;justify-content:flex-end;margin:.2rem 0 .4rem}
+.visualizacao button{
+  color:var(--texto);font-weight:700;min-height:38px;padding:.35rem .85rem;
+  background:var(--vidro);border:1px solid var(--borda);border-radius:999px;
+}
+.visualizacao button.ativo{background:var(--grad);border-color:transparent;color:var(--grad-texto)}
+.lista.grade{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.lista.grade .item{flex-direction:column;align-items:stretch;gap:.6rem;margin:0}
+.lista.grade .tom{align-self:flex-start}
+.lista.grade .ordem{flex-direction:row}
+#d-lista-select{
+  font:inherit;font-weight:700;color:var(--texto);min-height:44px;max-width:100%;
+  background:var(--vidro-forte);border:1px solid var(--borda);border-radius:999px;padding:.55rem .9rem;
+}
+#d-lista-select option{color:#111}
