@@ -380,7 +380,8 @@ function renderDetalhe() {
   $('#d-tom').textContent = atual.musicalKey ? `Tom: ${atual.musicalKey}` : '';
   $('#d-ouvir').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${atual.title} ${atual.artist || ''}`.trim())}`;
   $('#d-intro').textContent = atual.introChord ? `Intro: ${atual.introChord}` : '';
-  $('#d-favorito').textContent = favoritos.has(atual.id) ? '★ Favorito' : '☆ Favoritar';
+  $('#d-favorito').textContent = favoritos.has(atual.id) ? '★' : '☆';
+  $('#d-favorito').title = favoritos.has(atual.id) ? 'Remover dos favoritos' : 'Favoritar';
   const seletor = $('#d-lista-select');
   seletor.innerHTML = '';
   listas.forEach((l) => {
@@ -389,9 +390,7 @@ function renderDetalhe() {
     seletor.append(op);
   });
   seletor.value = listaAtivaId;
-  $('#d-evento').textContent = listaAtiva().musicas.includes(atual.id)
-    ? `✓ Em “${listaAtiva().nome}” · remover`
-    : `Adicionar a “${listaAtiva().nome}”`;
+  $('#d-evento').textContent = listaAtiva().musicas.includes(atual.id) ? '✓ Remover' : '＋ Adicionar';
   $('#aba-letra').classList.toggle('ativo', aba === 'letra');
   $('#aba-cifra').classList.toggle('ativo', aba === 'cifra');
   const texto = $('#d-texto');

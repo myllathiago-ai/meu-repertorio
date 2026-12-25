@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <header class="topo">
@@ -129,26 +129,33 @@
   </section>
 
   <article id="detalhe" class="detalhe oculto" aria-live="polite">
-    <button id="voltar" class="btn voltar" type="button">← Voltar</button>
-    <h2 id="d-titulo"></h2>
-    <p id="d-artista" class="artista"></p>
-    <a id="d-ouvir" class="ouvir" href="#" target="_blank" rel="noopener" aria-label="Ouvir esta música no YouTube">
-      <span class="ouvir-play">▶</span><span>Ouvir no YouTube</span>
-    </a>
-    <p class="meta"><span id="d-tom"></span><span id="d-intro"></span></p>
+    <div class="cab-musica">
+      <button id="voltar" class="btn voltar" type="button" aria-label="Voltar">←</button>
+      <div>
+        <h2 id="d-titulo"></h2>
+        <p id="d-artista" class="artista"></p>
+      </div>
+    </div>
+    <div class="linha-meta">
+      <a id="d-ouvir" class="ouvir" href="#" target="_blank" rel="noopener" aria-label="Ouvir esta música no YouTube">
+        <span class="ouvir-play">▶</span><span>Ouvir</span>
+      </a>
+      <p class="meta"><span id="d-tom"></span><span id="d-intro"></span></p>
+    </div>
     <div class="acoes">
       <button id="d-favorito" class="btn" type="button"></button>
       <select id="d-lista-select" aria-label="Repertório"></select>
       <button id="d-evento" class="btn" type="button"></button>
     </div>
-    <div class="fonte" aria-label="Tamanho da fonte">
-      <span>Fonte</span>
-      <button id="fonte-menor" class="btn" type="button" aria-label="Diminuir fonte">A−</button>
-      <button id="fonte-maior" class="btn" type="button" aria-label="Aumentar fonte">A+</button>
-    </div>
-    <div class="abas" role="tablist" aria-label="Letra ou cifra">
-      <button id="aba-letra" type="button" role="tab" class="ativo">Letra</button>
-      <button id="aba-cifra" type="button" role="tab">Cifra</button>
+    <div class="linha-abas">
+      <div class="abas" role="tablist" aria-label="Letra ou cifra">
+        <button id="aba-letra" type="button" role="tab" class="ativo">Letra</button>
+        <button id="aba-cifra" type="button" role="tab">Cifra</button>
+      </div>
+      <div class="fonte" aria-label="Tamanho da fonte">
+        <button id="fonte-menor" class="btn" type="button" aria-label="Diminuir fonte">A−</button>
+        <button id="fonte-maior" class="btn" type="button" aria-label="Aumentar fonte">A+</button>
+      </div>
     </div>
     <div class="rolagem" aria-label="Rolagem automática">
       <button id="rolagem-btn" class="btn" type="button">▶ Rolar</button>
@@ -205,6 +212,6 @@
 </div>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=13" defer></script>
+<script src="app.js?v=14" defer></script>
 </body>
 </html>

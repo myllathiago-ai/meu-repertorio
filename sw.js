@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'meu-repertorio-v13-ouvir-no-youtube-2026-12-25';
+const CACHE = 'meu-repertorio-v14-cabecalho-compacto-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',
-  './styles.css?v=13',
-  './app.js?v=13',
+  './styles.css?v=14',
+  './app.js?v=14',
   './manifest.webmanifest',
   './data/songs.json',
   './icons/icon.svg',

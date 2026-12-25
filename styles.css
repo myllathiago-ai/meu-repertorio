@@ -281,3 +281,26 @@ pre.cifra{white-space:pre-wrap;overflow-x:hidden;overflow-wrap:anywhere}
 }
 .ouvir:active .ouvir-play{transform:scale(.96)}
 .meta{margin-top:.65rem}
+
+/* Cabeçalho da música compacto */
+.cab-musica{display:flex;gap:.7rem;align-items:center}
+.cab-musica .voltar{min-height:40px;min-width:44px;padding:.4rem .7rem;font-size:1.1rem;flex:0 0 auto}
+.detalhe h2{font-size:1.45rem;margin:0}
+.artista{font-size:1rem;margin:.05rem 0 0}
+.linha-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0 .1rem}
+.ouvir{margin:0;gap:.45rem}
+.ouvir-play{width:44px;height:44px;font-size:1.05rem}
+.meta{margin:0;gap:.45rem}
+.meta span{padding:.45rem .75rem}
+.acoes{margin:.55rem 0;gap:.45rem;flex-wrap:nowrap}
+.acoes .btn{min-height:42px;padding:.45rem .85rem}
+#d-favorito{font-size:1.15rem;min-width:48px}
+#d-lista-select{flex:1;min-width:0;min-height:42px;padding:.45rem .7rem}
+.linha-abas{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin:.55rem 0}
+.linha-abas .abas{margin:0;gap:.45rem}
+.linha-abas .abas button{min-height:42px;padding:.45rem 1rem}
+.linha-abas .fonte{margin:0;gap:.4rem}
+.linha-abas .fonte .btn{min-height:42px;min-width:46px;padding:.45rem .6rem}
+.rolagem{margin-bottom:.55rem}
+pre{height:calc(100dvh - 205px)}
+@media(max-width:560px){.detalhe h2{font-size:1.35rem}}
