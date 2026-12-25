@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
 <header class="topo">
@@ -48,8 +48,9 @@
         <div class="cab-musica">
           <button id="voltar-repertorios" class="btn voltar" type="button" aria-label="Voltar para a lista de repertórios">←</button>
           <h2 id="roteiro-nome"></h2>
+          <button id="roteiro-editar" class="btn" type="button">✏️ Editar</button>
         </div>
-        <div class="acoes-listas">
+        <div class="acoes-listas oculto" id="roteiro-acoes">
           <button id="lista-fala" class="btn" type="button">💬 Fala / descontração</button>
           <button id="lista-potpourri" class="btn" type="button">🎶 Pot-pourri</button>
           <button id="lista-compartilhar" class="btn" type="button">🔗 Compartilhar</button>
@@ -222,6 +223,6 @@
 </div>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=16" defer></script>
+<script src="app.js?v=17" defer></script>
 </body>
 </html>

@@ -21,6 +21,7 @@ let listaAtivaId = ler('repertorio:lista-ativa', listas[0].id);
 if (!listas.some((l) => l.id === listaAtivaId)) listaAtivaId = listas[0].id;
 const listaAtiva = () => listas.find((l) => l.id === listaAtivaId) || listas[0];
 let repertorioAberto = false;
+let editandoRoteiro = false;
 let visualizacao = ler('repertorio:visualizacao', 'lista') === 'grade' ? 'grade' : 'lista';
 let ordenacao = ler('repertorio:ordenacao', 'musica') === 'artista' ? 'artista' : 'musica';
 let fonte = Number(ler('repertorio:fonte', 18)) || 18;
@@ -83,6 +84,8 @@ function renderSeletorListas() {
   $('#repertorios-lista').classList.toggle('oculto', repertorioAberto);
   $('#roteiro-topo').classList.toggle('oculto', !repertorioAberto);
   $('#roteiro-nome').textContent = listaAtiva().nome;
+  $('#roteiro-acoes').classList.toggle('oculto', !editandoRoteiro);
+  $('#roteiro-editar').textContent = editandoRoteiro ? '✓ Pronto' : '✏️ Editar';
   const ul = $('#lista-repertorios');
   ul.innerHTML = '';
   const termo = normalizar($('#busca').value.trim());
@@ -107,6 +110,7 @@ function renderSeletorListas() {
       abrir.addEventListener('click', () => {
         listaAtivaId = l.id;
         repertorioAberto = true;
+        editandoRoteiro = false;
         $('#busca').value = '';
         persistir(); renderLista();
         window.scrollTo({ top: 0 });
@@ -120,7 +124,7 @@ function renderSeletorListas() {
 }
 function renderRoteiro() {
   const lista = $('#lista');
-  lista.className = 'lista';
+  lista.className = 'lista roteiro';
   lista.innerHTML = '';
   const termo = normalizar($('#busca').value.trim());
   const todos = listaAtiva().itens;
@@ -148,7 +152,8 @@ function renderRoteiro() {
       abrir.addEventListener('click', () => abrirMusica(m.id));
       const tom = document.createElement('span');
       tom.className = 'tom'; tom.textContent = m.musicalKey || '—'; tom.title = 'Tom';
-      li.append(abrir, tom, botoesOrdem(indiceReal, todos.length, m.title));
+      li.append(abrir, tom);
+      if (editandoRoteiro) li.append(botoesOrdem(indiceReal, todos.length, m.title));
       lista.append(li);
     } else if (item.tipo === 'potpourri') {
       numero += 1;
@@ -176,9 +181,10 @@ function renderRoteiro() {
       editar.type = 'button';
       editar.textContent = '✏️ Editar pot-pourri';
       editar.addEventListener('click', () => abrirPotpourri(indiceReal));
-      sublista.append(editar);
+      if (editandoRoteiro) sublista.append(editar);
       bloco.append(sublista);
-      li.append(bloco, botoesOrdem(indiceReal, todos.length, 'pot-pourri'));
+      li.append(bloco);
+      if (editandoRoteiro) li.append(botoesOrdem(indiceReal, todos.length, 'pot-pourri'));
       lista.append(li);
     } else {
       if (termo && !normalizar(item.texto).includes(termo)) return;
@@ -191,16 +197,18 @@ function renderRoteiro() {
       const texto = document.createElement('strong');
       texto.textContent = item.texto;
       const dica = document.createElement('small');
-      dica.textContent = 'Toque para editar';
+      dica.textContent = editandoRoteiro ? 'Toque para editar' : '';
       abrir.append(rotulo, texto, dica);
       abrir.addEventListener('click', () => {
+        if (!editandoRoteiro) return;
         pedirTexto({ titulo: 'Editar fala / descontração', valor: item.texto }, (novo) => {
           if (!novo) return;
           item.texto = novo;
           persistir(); renderLista();
         });
       });
-      li.append(abrir, botoesOrdem(indiceReal, todos.length, 'fala'));
+      li.append(abrir);
+      if (editandoRoteiro) li.append(botoesOrdem(indiceReal, todos.length, 'fala'));
       lista.append(li);
     }
   });
@@ -500,11 +508,17 @@ $('#lista-nova').addEventListener('click', () => {
     listas.push(nova);
     listaAtivaId = nova.id;
     repertorioAberto = true;
+    editandoRoteiro = true;
     persistir(); renderLista();
   });
 });
+$('#roteiro-editar').addEventListener('click', () => {
+  editandoRoteiro = !editandoRoteiro;
+  renderLista();
+});
 $('#voltar-repertorios').addEventListener('click', () => {
   repertorioAberto = false;
+  editandoRoteiro = false;
   $('#busca').value = '';
   renderLista();
   window.scrollTo({ top: 0 });
@@ -653,6 +667,7 @@ function verificarRepertorioRecebido() {
     persistir();
     mostrarVisao('evento');
     repertorioAberto = true;
+    editandoRoteiro = false;
     renderLista();
   });
   history.replaceState(null, '', location.pathname);
