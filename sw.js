@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'meu-repertorio-v15-linha-meta-2026-12-25';
+const CACHE = 'meu-repertorio-v16-lista-de-repertorios-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',
-  './styles.css?v=15',
-  './app.js?v=15',
+  './styles.css?v=16',
+  './app.js?v=16',
   './manifest.webmanifest',
   './data/songs.json',
   './icons/icon.svg',

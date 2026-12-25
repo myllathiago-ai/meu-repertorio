@@ -309,3 +309,6 @@ pre{height:calc(100dvh - 205px)}
 .meta{flex-wrap:nowrap;min-width:0}
 .meta span{white-space:nowrap;font-size:.92rem;padding:.42rem .65rem}
 #d-intro{overflow:hidden;text-overflow:ellipsis}
+
+#lista-repertorios{margin-top:.7rem}
+#roteiro-nome{font-size:1.35rem;margin:0}

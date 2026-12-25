@@ -20,6 +20,7 @@ listas.forEach((l) => {
 let listaAtivaId = ler('repertorio:lista-ativa', listas[0].id);
 if (!listas.some((l) => l.id === listaAtivaId)) listaAtivaId = listas[0].id;
 const listaAtiva = () => listas.find((l) => l.id === listaAtivaId) || listas[0];
+let repertorioAberto = false;
 let visualizacao = ler('repertorio:visualizacao', 'lista') === 'grade' ? 'grade' : 'lista';
 let ordenacao = ler('repertorio:ordenacao', 'musica') === 'artista' ? 'artista' : 'musica';
 let fonte = Number(ler('repertorio:fonte', 18)) || 18;
@@ -78,16 +79,43 @@ function filtradas() {
 
 function renderSeletorListas() {
   $('#seletor-listas').classList.toggle('oculto', visao !== 'evento');
-  const chips = $('#chips-listas');
-  chips.innerHTML = '';
-  listas.forEach((l) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = `${l.nome} (${l.musicas.length})`;
-    b.classList.toggle('ativo', l.id === listaAtivaId);
-    b.addEventListener('click', () => { listaAtivaId = l.id; persistir(); renderLista(); });
-    chips.append(b);
-  });
+  $('#visualizacao').classList.toggle('oculto', visao === 'evento');
+  $('#repertorios-lista').classList.toggle('oculto', repertorioAberto);
+  $('#roteiro-topo').classList.toggle('oculto', !repertorioAberto);
+  $('#roteiro-nome').textContent = listaAtiva().nome;
+  const ul = $('#lista-repertorios');
+  ul.innerHTML = '';
+  const termo = normalizar($('#busca').value.trim());
+  listas
+    .filter((l) => !termo || normalizar(l.nome).includes(termo))
+    .forEach((l) => {
+      const li = document.createElement('li');
+      li.className = 'item';
+      const abrir = document.createElement('button');
+      abrir.type = 'button'; abrir.className = 'abrir';
+      const titulo = document.createElement('strong');
+      titulo.textContent = l.nome;
+      const sub = document.createElement('small');
+      const falas = l.itens.filter((i) => i.tipo === 'texto').length;
+      const pots = l.itens.filter((i) => i.tipo === 'potpourri').length;
+      sub.textContent = [
+        `${l.musicas.length} música(s)`,
+        falas ? `${falas} fala(s)` : '',
+        pots ? `${pots} pot-pourri(s)` : '',
+      ].filter(Boolean).join(' · ');
+      abrir.append(titulo, sub);
+      abrir.addEventListener('click', () => {
+        listaAtivaId = l.id;
+        repertorioAberto = true;
+        $('#busca').value = '';
+        persistir(); renderLista();
+        window.scrollTo({ top: 0 });
+      });
+      const seta = document.createElement('span');
+      seta.className = 'tom'; seta.textContent = '›';
+      li.append(abrir, seta);
+      ul.append(li);
+    });
   $('#lista-excluir').disabled = listas.length <= 1;
 }
 function renderRoteiro() {
@@ -179,7 +207,13 @@ function renderRoteiro() {
 }
 function renderLista() {
   renderSeletorListas();
-  if (visao === 'evento') { renderRoteiro(); return; }
+  if (visao === 'evento') {
+    if (repertorioAberto) { renderRoteiro(); return; }
+    $('#lista').innerHTML = '';
+    $('#status').textContent = `${listas.length} repertório(s). Toque em um para abrir o roteiro.`;
+    $('#vazio').classList.add('oculto');
+    return;
+  }
   const lista = $('#lista');
   lista.className = visualizacao === 'grade' ? 'lista grade' : 'lista';
   const itens = filtradas();
@@ -244,6 +278,7 @@ function botoesOrdem(indiceReal, total, rotulo) {
 function mostrarVisao(nova) {
   pararRolagem();
   visao = nova;
+  if (nova === 'evento') { repertorioAberto = false; $('#busca').value = ''; }
   document.querySelectorAll('[data-visao]').forEach((b) => b.classList.toggle('ativo', b.dataset.visao === nova));
   $('#detalhe').classList.add('oculto');
   $('#visao-ajuda').classList.toggle('oculto', nova !== 'ajuda');
@@ -464,8 +499,15 @@ $('#lista-nova').addEventListener('click', () => {
     const nova = { id: `lista-${Date.now()}`, nome, musicas: [], itens: [] };
     listas.push(nova);
     listaAtivaId = nova.id;
+    repertorioAberto = true;
     persistir(); renderLista();
   });
+});
+$('#voltar-repertorios').addEventListener('click', () => {
+  repertorioAberto = false;
+  $('#busca').value = '';
+  renderLista();
+  window.scrollTo({ top: 0 });
 });
 $('#lista-renomear').addEventListener('click', () => {
   pedirTexto({ titulo: 'Renomear repertório', valor: listaAtiva().nome }, (nome) => {
@@ -610,6 +652,8 @@ function verificarRepertorioRecebido() {
     listaAtivaId = nova.id;
     persistir();
     mostrarVisao('evento');
+    repertorioAberto = true;
+    renderLista();
   });
   history.replaceState(null, '', location.pathname);
 }
@@ -634,6 +678,7 @@ $('#lista-excluir').addEventListener('click', () => {
   }, () => {
     listas = listas.filter((l) => l.id !== listaAtivaId);
     listaAtivaId = listas[0].id;
+    repertorioAberto = false;
     persistir(); renderLista();
   });
 });
