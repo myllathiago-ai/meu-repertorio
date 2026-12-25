@@ -9,15 +9,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header class="topo">
   <div>
-    <h1>Meu Repertório</h1>
+    <h1 id="titulo-app">Meu Repertório</h1>
     <p id="resumo">Carregando músicas…</p>
   </div>
-  <button id="btn-instalar" class="btn oculto" type="button">Instalar</button>
+  <div class="topo-acoes">
+    <button id="btn-instalar" class="btn oculto" type="button">Instalar</button>
+    <button id="btn-config" class="btn" type="button" aria-label="Configurações">⚙️</button>
+  </div>
 </header>
 
 <nav class="abas-principais" aria-label="Seções">
@@ -25,6 +28,7 @@
   <button type="button" data-visao="favoritos">Favoritos</button>
   <button type="button" data-visao="evento">Lista do evento <span id="qtd-evento"></span></button>
   <button type="button" data-visao="ajuda">Instalar / ajuda</button>
+  <button type="button" data-visao="config">Configurações</button>
 </nav>
 
 <main>
@@ -52,6 +56,47 @@
       <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
     </ol>
     <p>Na primeira versão, amigos apenas visualizam o repertório. Favoritos e lista do evento ficam salvos só neste aparelho.</p>
+  </section>
+
+  <section id="visao-config" class="config oculto">
+    <h2>Configurações</h2>
+    <div class="config-campo">
+      <span>Seu nome</span>
+      <input id="cfg-nome" type="text" autocomplete="name" maxlength="30" placeholder="Ex.: Thiago">
+    </div>
+    <div class="config-campo">
+      <span>Cor do app</span>
+      <div class="temas">
+        <button type="button" class="tema-opcao" data-tema-opcao="neon"><span class="amostra" style="background:linear-gradient(135deg,#f59e0b,#ec4899)"></span>Palco Neon</button>
+        <button type="button" class="tema-opcao" data-tema-opcao="samba"><span class="amostra" style="background:linear-gradient(135deg,#16a34a,#d4af37)"></span>Roda de Samba</button>
+        <button type="button" class="tema-opcao" data-tema-opcao="premium"><span class="amostra" style="background:linear-gradient(135deg,#facc15,#111111)"></span>Minimal Premium</button>
+        <button type="button" class="tema-opcao" data-tema-opcao="azul"><span class="amostra" style="background:linear-gradient(135deg,#38bdf8,#2563eb)"></span>Azul Noite</button>
+      </div>
+    </div>
+    <div class="config-campo">
+      <span>Abrir música em</span>
+      <div class="segmentado">
+        <button type="button" data-aba-padrao="letra">Letra</button>
+        <button type="button" data-aba-padrao="cifra">Cifra</button>
+      </div>
+    </div>
+    <div class="config-campo">
+      <span>Tamanho da fonte</span>
+      <div class="ajuste">
+        <button id="cfg-fonte-menor" class="btn" type="button" aria-label="Diminuir fonte padrão">A−</button>
+        <span id="cfg-fonte-rotulo"></span>
+        <button id="cfg-fonte-maior" class="btn" type="button" aria-label="Aumentar fonte padrão">A+</button>
+      </div>
+    </div>
+    <div class="config-campo">
+      <span>Velocidade da rolagem</span>
+      <div class="ajuste">
+        <button id="cfg-vel-menor" class="btn" type="button" aria-label="Diminuir velocidade padrão">−</button>
+        <span id="cfg-vel-rotulo"></span>
+        <button id="cfg-vel-maior" class="btn" type="button" aria-label="Aumentar velocidade padrão">+</button>
+      </div>
+    </div>
+    <p class="config-nota">As configurações ficam salvas só neste aparelho. Cada pessoa que usar o link configura do seu jeito.</p>
   </section>
 
   <article id="detalhe" class="detalhe oculto" aria-live="polite">
@@ -86,6 +131,6 @@
 </main>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>
