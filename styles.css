@@ -304,3 +304,8 @@ pre.cifra{white-space:pre-wrap;overflow-x:hidden;overflow-wrap:anywhere}
 .rolagem{margin-bottom:.55rem}
 pre{height:calc(100dvh - 205px)}
 @media(max-width:560px){.detalhe h2{font-size:1.35rem}}
+
+.linha-meta{flex-wrap:nowrap}
+.meta{flex-wrap:nowrap;min-width:0}
+.meta span{white-space:nowrap;font-size:.92rem;padding:.42rem .65rem}
+#d-intro{overflow:hidden;text-overflow:ellipsis}
