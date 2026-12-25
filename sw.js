@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'meu-repertorio-v2-palco-neon-2026-12-25';
+const CACHE = 'meu-repertorio-v3-cifra-sem-corte-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',

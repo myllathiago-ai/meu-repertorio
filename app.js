@@ -96,6 +96,75 @@ function mostrarVisao(nova) {
   window.scrollTo({ top: 0 });
 }
 
+// Quebra linhas longas da cifra para caber na largura da tela, sem rolagem
+// horizontal. Linha de acordes + linha de letra são quebradas nas mesmas
+// colunas, para o acorde continuar em cima da palavra certa.
+function ehLinhaDeAcordes(linha) {
+  const tokens = linha.trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return false;
+  const acorde = /^[[\]()A-G0-9#bx°º+\-/|.^]+$/;
+  const raiz = /^[(\[]?[A-G][#b]?/;
+  const parecidos = tokens.filter((t) => acorde.test(t)).length;
+  return parecidos / tokens.length >= 0.6 && tokens.some((t) => raiz.test(t));
+}
+function pontoDeQuebra(a, b, colunas) {
+  for (let p = colunas; p >= Math.max(12, colunas - 14); p--) {
+    const fimA = p >= a.length || a[p] === ' ';
+    const fimB = p >= b.length || b[p] === ' ';
+    if (fimA && fimB) return p;
+  }
+  return colunas;
+}
+function quebrarPar(acordes, letra, colunas) {
+  const saida = [];
+  let a = acordes;
+  let b = letra;
+  while (Math.max(a.length, b.length) > colunas) {
+    const p = pontoDeQuebra(a, b, colunas);
+    const segA = a.slice(0, p).replace(/\s+$/, '');
+    const segB = b.slice(0, p).replace(/\s+$/, '');
+    if (segA) saida.push(segA);
+    if (segB) saida.push(segB);
+    a = a.slice(p);
+    b = b.slice(p);
+    if (a.startsWith(' ') && b.startsWith(' ')) { a = a.slice(1); b = b.slice(1); }
+    if (!a.trim()) { saida.push(...quebrarLinha(b.trimStart(), colunas)); return saida; }
+    if (!b.trim()) { saida.push(...quebrarLinha(a.trimStart(), colunas)); return saida; }
+  }
+  if (a.trim()) saida.push(a.replace(/\s+$/, ''));
+  if (b.trim()) saida.push(b.replace(/\s+$/, ''));
+  return saida;
+}
+function quebrarLinha(linha, colunas) {
+  const saida = [];
+  let resto = linha.replace(/\s+$/, '');
+  while (resto.length > colunas) {
+    let p = resto.lastIndexOf(' ', colunas);
+    if (p < Math.max(12, colunas - 14)) p = colunas;
+    saida.push(resto.slice(0, p).replace(/\s+$/, ''));
+    resto = resto.slice(p).trimStart();
+  }
+  if (resto) saida.push(resto);
+  return saida;
+}
+function ajustarCifra(texto, colunas) {
+  const linhas = (texto || '').split('\n');
+  const saida = [];
+  for (let i = 0; i < linhas.length; i++) {
+    const linha = linhas[i].replace(/\s+$/, '');
+    const proxima = (linhas[i + 1] || '').replace(/\s+$/, '');
+    if (ehLinhaDeAcordes(linha) && proxima.trim() && !ehLinhaDeAcordes(proxima)) {
+      saida.push(...quebrarPar(linha, proxima, colunas));
+      i++;
+    } else if (linha.trim()) {
+      saida.push(...quebrarLinha(linha, colunas));
+    } else {
+      saida.push('');
+    }
+  }
+  return saida.join('\n');
+}
+
 function renderDetalhe() {
   if (!atual) return;
   $('#d-titulo').textContent = atual.title;
@@ -107,9 +176,19 @@ function renderDetalhe() {
   $('#aba-letra').classList.toggle('ativo', aba === 'letra');
   $('#aba-cifra').classList.toggle('ativo', aba === 'cifra');
   const texto = $('#d-texto');
-  texto.textContent = aba === 'letra' ? (atual.fullLyrics || '') : (atual.chords || '');
   texto.className = aba === 'cifra' ? 'cifra' : '';
-  texto.style.fontSize = `${fonte}px`;
+  if (aba === 'cifra') {
+    const tamanho = Math.max(11, Math.min(17, fonte - 4));
+    texto.style.fontSize = `${tamanho}px`;
+    texto.textContent = atual.chords || '';
+    const estilo = getComputedStyle(texto);
+    const largura = texto.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+    const colunas = Math.max(24, Math.floor(largura / (tamanho * 0.61)));
+    texto.textContent = ajustarCifra(atual.chords || '', colunas);
+  } else {
+    texto.style.fontSize = `${fonte}px`;
+    texto.textContent = atual.fullLyrics || '';
+  }
 }
 function abrirMusica(id) {
   atual = porId(id);
@@ -137,6 +216,13 @@ $('#d-evento').addEventListener('click', () => {
 });
 $('#fonte-menor').addEventListener('click', () => { fonte = Math.max(14, fonte - 2); persistir(); renderDetalhe(); });
 $('#fonte-maior').addEventListener('click', () => { fonte = Math.min(34, fonte + 2); persistir(); renderDetalhe(); });
+let timerResize = null;
+window.addEventListener('resize', () => {
+  clearTimeout(timerResize);
+  timerResize = setTimeout(() => {
+    if (atual && aba === 'cifra' && !$('#detalhe').classList.contains('oculto')) renderDetalhe();
+  }, 150);
+});
 
 let promptInstalacao = null;
 window.addEventListener('beforeinstallprompt', (e) => {
