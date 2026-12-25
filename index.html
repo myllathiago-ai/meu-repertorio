@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
 <header class="topo">
@@ -158,6 +158,16 @@
         <button type="button" data-ordenacao="artista">Artista</button>
       </div>
     </div>
+    <div class="config-campo">
+      <span>Backup</span>
+      <p class="config-nota">Seus repertórios, eventos, favoritos e configurações ficam salvos só neste aparelho. Exporte um backup para guardar uma cópia e restaurar depois — por exemplo, ao trocar de celular.</p>
+      <div class="backup-acoes">
+        <button id="cfg-backup-exportar" class="btn" type="button">⬇️ Exportar backup</button>
+        <button id="cfg-backup-importar" class="btn" type="button">⬆️ Importar backup</button>
+        <input id="cfg-backup-arquivo" type="file" accept=".json,application/json" class="oculto">
+      </div>
+      <p id="cfg-backup-status" class="config-nota" aria-live="polite"></p>
+    </div>
     <p class="config-nota">As configurações ficam salvas só neste aparelho. Cada pessoa que usar o link configura do seu jeito.</p>
   </section>
 
@@ -284,6 +294,6 @@
 </div>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=36" defer></script>
+<script src="app.js?v=37" defer></script>
 </body>
 </html>

@@ -368,3 +368,5 @@ input[type="date"],input[type="time"]{color-scheme:dark}
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .texto-caixa .fonte .btn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);box-shadow:none}
+.backup-acoes{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+.backup-acoes .btn{min-height:44px;padding:.55rem 1.1rem}

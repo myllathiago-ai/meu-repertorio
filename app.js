@@ -622,6 +622,93 @@ $('#cfg-vel-menor').addEventListener('click', () => { velocidade = Math.max(1, v
 $('#cfg-vel-maior').addEventListener('click', () => { velocidade = Math.min(10, velocidade + 1); persistir(); atualizarRolagem(); });
 document.querySelectorAll('[data-visualizacao]').forEach((b) => b.addEventListener('click', () => { visualizacao = b.dataset.visualizacao; persistir(); renderLista(); }));
 document.querySelectorAll('[data-ordenacao]').forEach((b) => b.addEventListener('click', () => { ordenacao = b.dataset.ordenacao; persistir(); renderLista(); }));
+
+// --- Backup (exportar/importar) ---
+// <<backup-logica>>
+const CHAVES_BACKUP = [
+  'repertorio:favoritos', 'repertorio:listas', 'repertorio:lista-ativa', 'repertorio:evento',
+  'repertorio:eventos', 'repertorio:visualizacao', 'repertorio:ordenacao', 'repertorio:fonte',
+  'repertorio:velocidade', 'repertorio:nome', 'repertorio:tema', 'repertorio:aba-padrao',
+];
+const CHAVES_LISTA = ['repertorio:favoritos', 'repertorio:listas', 'repertorio:evento', 'repertorio:eventos'];
+function montarBackup(storage, agora = new Date()) {
+  const dados = {};
+  CHAVES_BACKUP.forEach((chave) => {
+    const bruto = storage.getItem(chave);
+    if (bruto === null || bruto === undefined) return;
+    try { dados[chave] = JSON.parse(bruto); } catch { dados[chave] = bruto; }
+  });
+  return { app: 'meu-repertorio', tipo: 'backup', versao: 1, exportadoEm: agora.toISOString(), dados };
+}
+function validarBackup(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('O arquivo não é um backup válido.');
+  if (obj.app !== 'meu-repertorio' || obj.tipo !== 'backup') throw new Error('Este arquivo não é um backup do Meu Repertório.');
+  if (!obj.dados || typeof obj.dados !== 'object' || Array.isArray(obj.dados)) throw new Error('O backup está sem dados.');
+  const chaves = Object.keys(obj.dados);
+  if (!chaves.length) throw new Error('O backup está vazio.');
+  const desconhecidas = chaves.filter((c) => !CHAVES_BACKUP.includes(c));
+  if (desconhecidas.length) throw new Error('O backup contém dados que não são do Meu Repertório.');
+  CHAVES_LISTA.forEach((c) => {
+    if (c in obj.dados && !Array.isArray(obj.dados[c])) throw new Error('O backup está danificado (lista inválida).');
+  });
+  return obj.dados;
+}
+function aplicarBackup(storage, dados) {
+  CHAVES_BACKUP.forEach((chave) => storage.removeItem(chave));
+  Object.entries(dados).forEach(([chave, valor]) => storage.setItem(chave, JSON.stringify(valor)));
+}
+// <</backup-logica>>
+function statusBackup(texto) { $('#cfg-backup-status').textContent = texto; }
+$('#cfg-backup-exportar').addEventListener('click', () => {
+  persistir();
+  const backup = montarBackup(localStorage);
+  const data = backup.exportadoEm.slice(0, 10);
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `meu-repertorio-backup-${data}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  statusBackup('Backup exportado. Guarde o arquivo num lugar seguro (ex.: Google Drive ou WhatsApp para você mesmo).');
+});
+$('#cfg-backup-importar').addEventListener('click', () => $('#cfg-backup-arquivo').click());
+$('#cfg-backup-arquivo').addEventListener('change', async (e) => {
+  const arquivo = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!arquivo) return;
+  let backup;
+  let dados;
+  try {
+    backup = JSON.parse(await arquivo.text());
+    dados = validarBackup(backup);
+  } catch (erro) {
+    statusBackup('');
+    pedirTexto({
+      titulo: '⚠️ Não deu para importar',
+      descricao: `${erro.message || 'Arquivo inválido.'} Nada foi apagado — seus dados continuam como estão.`,
+      rotuloSalvar: 'Entendi',
+      semCampo: true,
+    }, () => {});
+    return;
+  }
+  const qtdRepertorios = Array.isArray(dados['repertorio:listas']) ? dados['repertorio:listas'].length : 0;
+  const qtdEventos = Array.isArray(dados['repertorio:eventos']) ? dados['repertorio:eventos'].length : 0;
+  const qtdFavoritos = Array.isArray(dados['repertorio:favoritos']) ? dados['repertorio:favoritos'].length : 0;
+  const quando = backup.exportadoEm ? new Date(backup.exportadoEm).toLocaleString('pt-BR') : 'data desconhecida';
+  pedirTexto({
+    titulo: 'Importar backup?',
+    descricao: `Backup exportado em ${quando}, com ${qtdRepertorios} repertório(s), ${qtdEventos} evento(s) e ${qtdFavoritos} favorito(s). Importar substitui os repertórios, eventos, favoritos e configurações atuais deste aparelho.`,
+    rotuloSalvar: 'Importar e substituir',
+    semCampo: true,
+  }, () => {
+    aplicarBackup(localStorage, dados);
+    statusBackup('Backup importado. Recarregando…');
+    location.reload();
+  });
+});
 let mtCallback = null;
 function pedirTexto({ titulo, descricao = '', valor = '', placeholder = '', rotuloSalvar = 'Salvar', semCampo = false }, callback) {
   $('#mt-titulo').textContent = titulo;
