@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <header class="topo">
@@ -44,6 +44,7 @@
         <button id="lista-renomear" class="btn" type="button">Renomear</button>
         <button id="lista-excluir" class="btn" type="button">Excluir</button>
         <button id="lista-fala" class="btn" type="button">💬 Fala / descontração</button>
+        <button id="lista-potpourri" class="btn" type="button">🎶 Pot-pourri</button>
       </div>
     </div>
     <div class="visualizacao" aria-label="Modo de visualização">
@@ -158,7 +159,22 @@
   </article>
 </main>
 
+<div id="modal-potpourri" class="modal oculto" role="dialog" aria-modal="true" aria-label="Montar pot-pourri">
+  <div class="modal-caixa">
+    <h2>🎶 Pot-pourri</h2>
+    <p class="config-nota">Escolha 2 ou mais músicas para tocar em sequência, numa faixa só do roteiro. A ordem é a ordem que você marcar.</p>
+    <input id="pot-nome" type="text" maxlength="40" placeholder="Nome da faixa (opcional, ex.: Pot-pourri Sorriso)">
+    <input id="pot-busca" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música ou artista…">
+    <p id="pot-selecionadas" class="config-nota"></p>
+    <ul id="pot-lista" class="pot-lista"></ul>
+    <div class="modal-acoes">
+      <button id="pot-cancelar" class="btn" type="button">Cancelar</button>
+      <button id="pot-salvar" class="btn" type="button">Salvar pot-pourri</button>
+    </div>
+  </div>
+</div>
+
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=9" defer></script>
+<script src="app.js?v=10" defer></script>
 </body>
 </html>

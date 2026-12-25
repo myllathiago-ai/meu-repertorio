@@ -15,7 +15,7 @@ if (!Array.isArray(listas) || !listas.length) {
 }
 listas.forEach((l) => {
   if (!Array.isArray(l.itens)) l.itens = (l.musicas || []).map((id) => ({ tipo: 'musica', id }));
-  l.musicas = l.itens.filter((i) => i.tipo === 'musica').map((i) => i.id);
+  l.musicas = l.itens.flatMap((i) => i.tipo === 'musica' ? [i.id] : i.tipo === 'potpourri' ? i.musicas : []);
 });
 let listaAtivaId = ler('repertorio:lista-ativa', listas[0].id);
 if (!listas.some((l) => l.id === listaAtivaId)) listaAtivaId = listas[0].id;
@@ -37,7 +37,7 @@ let travaTela = null;
 
 function persistir() {
   salvar('repertorio:favoritos', [...favoritos]);
-  listas.forEach((l) => { l.musicas = l.itens.filter((i) => i.tipo === 'musica').map((i) => i.id); });
+  listas.forEach((l) => { l.musicas = l.itens.flatMap((i) => i.tipo === 'musica' ? [i.id] : i.tipo === 'potpourri' ? i.musicas : []); });
   salvar('repertorio:listas', listas);
   salvar('repertorio:lista-ativa', listaAtivaId);
   salvar('repertorio:evento', listas[0].musicas);
@@ -96,7 +96,7 @@ function renderRoteiro() {
   lista.innerHTML = '';
   const termo = normalizar($('#busca').value.trim());
   const todos = listaAtiva().itens;
-  const qtdMusicas = todos.filter((i) => i.tipo === 'musica').length;
+  const qtdMusicas = todos.reduce((n, i) => n + (i.tipo === 'musica' ? 1 : i.tipo === 'potpourri' ? i.musicas.length : 0), 0);
   $('#status').textContent = `Roteiro de “${listaAtiva().nome}”: ${qtdMusicas} música(s), na ordem do show.`;
   const vazio = $('#vazio');
   vazio.classList.toggle('oculto', todos.length > 0);
@@ -121,6 +121,36 @@ function renderRoteiro() {
       const tom = document.createElement('span');
       tom.className = 'tom'; tom.textContent = m.musicalKey || '—'; tom.title = 'Tom';
       li.append(abrir, tom, botoesOrdem(indiceReal, todos.length, m.title));
+      lista.append(li);
+    } else if (item.tipo === 'potpourri') {
+      numero += 1;
+      const songs = item.musicas.map(porId).filter(Boolean);
+      if (termo && !normalizar(`${item.nome || ''} ${songs.map((m) => `${m.title} ${m.artist}`).join(' ')}`).includes(termo)) return;
+      const li = document.createElement('li');
+      li.className = 'item potpourri';
+      const bloco = document.createElement('div');
+      bloco.className = 'abrir';
+      const rotulo = document.createElement('span');
+      rotulo.className = 'fala-rotulo'; rotulo.textContent = '🎶 Pot-pourri';
+      const titulo = document.createElement('strong');
+      titulo.textContent = `${numero}. ${item.nome || 'Pot-pourri'}`;
+      bloco.append(rotulo, titulo);
+      const sublista = document.createElement('div');
+      sublista.className = 'pot-musicas';
+      songs.forEach((m, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = `${i + 1}. ${m.title} · ${m.artist} · tom ${m.musicalKey || '—'}`;
+        b.addEventListener('click', () => abrirMusica(m.id));
+        sublista.append(b);
+      });
+      const editar = document.createElement('button');
+      editar.type = 'button';
+      editar.textContent = '✏️ Editar pot-pourri';
+      editar.addEventListener('click', () => abrirPotpourri(indiceReal));
+      sublista.append(editar);
+      bloco.append(sublista);
+      li.append(bloco, botoesOrdem(indiceReal, todos.length, 'pot-pourri'));
       lista.append(li);
     } else {
       if (termo && !normalizar(item.texto).includes(termo)) return;
@@ -414,6 +444,66 @@ $('#lista-renomear').addEventListener('click', () => {
   const nome = (prompt('Novo nome do repertório:', listaAtiva().nome) || '').trim();
   if (!nome) return;
   listaAtiva().nome = nome;
+  persistir(); renderLista();
+});
+let potSelecionadas = [];
+let potEditando = null;
+function renderPotLista() {
+  const termo = normalizar($('#pot-busca').value.trim());
+  const ul = $('#pot-lista');
+  ul.innerHTML = '';
+  musicas
+    .filter((m) => !termo || normalizar(`${m.title} ${m.artist}`).includes(termo))
+    .forEach((m) => {
+      const li = document.createElement('li');
+      const rotulo = document.createElement('label');
+      const caixa = document.createElement('input');
+      caixa.type = 'checkbox';
+      caixa.checked = potSelecionadas.includes(m.id);
+      caixa.addEventListener('change', () => {
+        potSelecionadas = caixa.checked
+          ? [...potSelecionadas, m.id]
+          : potSelecionadas.filter((id) => id !== m.id);
+        renderPotSelecionadas();
+      });
+      const texto = document.createElement('span');
+      texto.textContent = m.title;
+      const sub = document.createElement('small');
+      sub.textContent = `${m.artist} · tom ${m.musicalKey || '—'}`;
+      texto.append(sub);
+      rotulo.append(caixa, texto);
+      li.append(rotulo);
+      ul.append(li);
+    });
+  renderPotSelecionadas();
+}
+function renderPotSelecionadas() {
+  const nomes = potSelecionadas.map((id) => porId(id)?.title).filter(Boolean);
+  $('#pot-selecionadas').textContent = nomes.length
+    ? `Selecionadas (${nomes.length}): ${nomes.join(' → ')}`
+    : 'Nenhuma música selecionada ainda.';
+}
+function abrirPotpourri(indice = null) {
+  potEditando = indice;
+  const item = indice !== null ? listaAtiva().itens[indice] : null;
+  potSelecionadas = item ? [...item.musicas] : [];
+  $('#pot-nome').value = item?.nome || '';
+  $('#pot-busca').value = '';
+  $('#modal-potpourri').classList.remove('oculto');
+  renderPotLista();
+}
+$('#lista-potpourri').addEventListener('click', () => abrirPotpourri());
+$('#pot-busca').addEventListener('input', renderPotLista);
+$('#pot-cancelar').addEventListener('click', () => $('#modal-potpourri').classList.add('oculto'));
+$('#modal-potpourri').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-potpourri') e.target.classList.add('oculto');
+});
+$('#pot-salvar').addEventListener('click', () => {
+  if (potSelecionadas.length < 2) { alert('Escolha pelo menos 2 músicas para o pot-pourri.'); return; }
+  const item = { tipo: 'potpourri', nome: $('#pot-nome').value.trim(), musicas: [...potSelecionadas] };
+  if (potEditando !== null) listaAtiva().itens[potEditando] = item;
+  else listaAtiva().itens.push(item);
+  $('#modal-potpourri').classList.add('oculto');
   persistir(); renderLista();
 });
 $('#lista-fala').addEventListener('click', () => {
