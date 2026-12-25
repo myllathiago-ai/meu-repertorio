@@ -983,6 +983,13 @@ async function iniciar() {
   }
 }
 if ('serviceWorker' in navigator) {
+  const tinhaControlador = !!navigator.serviceWorker.controller;
+  let recarregando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!tinhaControlador || recarregando) return;
+    recarregando = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
 }
 sincronizarConfig();
