@@ -920,7 +920,7 @@ $('#rolagem-topo').addEventListener('click', () => {
   $('#d-texto').scrollTo({ top: 0, behavior: 'smooth' });
 });
 document.addEventListener('pointerdown', (e) => {
-  if (rolando && !e.target.closest('.rolagem')) { pausado = true; pararRolagem(false); }
+  if (rolando && !e.target.closest('.rolagem') && !e.target.closest('.fonte')) { pausado = true; pararRolagem(false); }
 });
 document.addEventListener('visibilitychange', () => {
   if (rolando && document.visibilityState === 'visible') travarTela();
