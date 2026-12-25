@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'meu-repertorio-v5-rolagem-automatica-2026-12-25';
+const CACHE = 'meu-repertorio-v6-rolagem-compacta-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',
-  './styles.css?v=5',
-  './app.js?v=5',
+  './styles.css?v=6',
+  './app.js?v=6',
   './manifest.webmanifest',
   './data/songs.json',
   './icons/icon.svg',
