@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <header class="topo">
@@ -132,6 +132,9 @@
     <button id="voltar" class="btn voltar" type="button">← Voltar</button>
     <h2 id="d-titulo"></h2>
     <p id="d-artista" class="artista"></p>
+    <a id="d-ouvir" class="ouvir" href="#" target="_blank" rel="noopener" aria-label="Ouvir esta música no YouTube">
+      <span class="ouvir-play">▶</span><span>Ouvir no YouTube</span>
+    </a>
     <p class="meta"><span id="d-tom"></span><span id="d-intro"></span></p>
     <div class="acoes">
       <button id="d-favorito" class="btn" type="button"></button>
@@ -202,6 +205,6 @@
 </div>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=12" defer></script>
+<script src="app.js?v=13" defer></script>
 </body>
 </html>

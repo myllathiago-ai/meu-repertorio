@@ -268,3 +268,16 @@ pre.cifra{white-space:pre-wrap;overflow-x:hidden;overflow-wrap:anywhere}
 #mt-cancelar{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto)}
 
 #comp-fechar{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto)}
+
+.ouvir{
+  display:inline-flex;align-items:center;gap:.65rem;margin:.7rem 0 .2rem;
+  color:var(--texto);text-decoration:none;font-weight:800;
+}
+.ouvir-play{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:52px;height:52px;border-radius:50%;font-size:1.25rem;padding-left:.2rem;
+  background:var(--grad);color:var(--grad-texto);
+  box-shadow:0 8px 24px var(--sombra-grad);
+}
+.ouvir:active .ouvir-play{transform:scale(.96)}
+.meta{margin-top:.65rem}

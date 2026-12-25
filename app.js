@@ -378,6 +378,7 @@ function renderDetalhe() {
   $('#d-titulo').textContent = atual.title;
   $('#d-artista').textContent = atual.artist || '';
   $('#d-tom').textContent = atual.musicalKey ? `Tom: ${atual.musicalKey}` : '';
+  $('#d-ouvir').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${atual.title} ${atual.artist || ''}`.trim())}`;
   $('#d-intro').textContent = atual.introChord ? `Intro: ${atual.introChord}` : '';
   $('#d-favorito').textContent = favoritos.has(atual.id) ? '★ Favorito' : '☆ Favoritar';
   const seletor = $('#d-lista-select');
