@@ -358,3 +358,4 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 #ev-componentes .item{padding:.4rem .8rem;border-radius:12px;min-height:0}
 #ev-componentes .item strong{font-size:1rem}
 #ev-componentes .tom{padding:.22rem .65rem;font-size:.85rem}
+#ev-componentes .abrir{min-height:0;align-self:center}

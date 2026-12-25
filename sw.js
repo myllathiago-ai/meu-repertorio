@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'meu-repertorio-v28-componentes-menores-2026-12-25';
+const CACHE = 'meu-repertorio-v29-componentes-ajuste-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',
-  './styles.css?v=28',
-  './app.js?v=28',
+  './styles.css?v=29',
+  './app.js?v=29',
   './manifest.webmanifest',
   './data/songs.json',
   './icons/icon.svg',
