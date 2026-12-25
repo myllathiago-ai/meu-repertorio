@@ -354,3 +354,7 @@ input[type="date"],input[type="time"]{color-scheme:dark}
   background:none;border:0;padding:.35rem .1rem;margin:.1rem 0 .4rem;
 }
 .ev-repertorio strong{color:var(--texto)}
+
+#ev-componentes .item{padding:.55rem .85rem;border-radius:14px}
+#ev-componentes .item strong{font-size:1.08rem}
+#ev-componentes .tom{padding:.3rem .7rem;font-size:.9rem}

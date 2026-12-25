@@ -315,7 +315,7 @@ function renderEventos() {
     const rep = listas.find((l) => l.id === aberto.repertorioId);
     const botaoRep = $('#ev-repertorio');
     botaoRep.classList.toggle('oculto', !rep);
-    if (rep) botaoRep.innerHTML = `🎶 Roteiro: <strong></strong> ›`;
+    if (rep) botaoRep.innerHTML = `🎶 Repertório: <strong></strong> ›`;
     if (rep) botaoRep.querySelector('strong').textContent = rep.nome;
     const ul = $('#ev-componentes');
     ul.innerHTML = '';

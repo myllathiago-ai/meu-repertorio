@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'meu-repertorio-v26-atualizacao-automatica-2026-12-25';
+const CACHE = 'meu-repertorio-v27-componentes-compactos-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',
-  './styles.css?v=26',
-  './app.js?v=26',
+  './styles.css?v=27',
+  './app.js?v=27',
   './manifest.webmanifest',
   './data/songs.json',
   './icons/icon.svg',
