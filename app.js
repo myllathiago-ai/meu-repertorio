@@ -13,6 +13,10 @@ let listas = ler('repertorio:listas', null);
 if (!Array.isArray(listas) || !listas.length) {
   listas = [{ id: 'evento', nome: 'Lista do evento', musicas: ler('repertorio:evento', []) }];
 }
+listas.forEach((l) => {
+  if (!Array.isArray(l.itens)) l.itens = (l.musicas || []).map((id) => ({ tipo: 'musica', id }));
+  l.musicas = l.itens.filter((i) => i.tipo === 'musica').map((i) => i.id);
+});
 let listaAtivaId = ler('repertorio:lista-ativa', listas[0].id);
 if (!listas.some((l) => l.id === listaAtivaId)) listaAtivaId = listas[0].id;
 const listaAtiva = () => listas.find((l) => l.id === listaAtivaId) || listas[0];
@@ -33,6 +37,7 @@ let travaTela = null;
 
 function persistir() {
   salvar('repertorio:favoritos', [...favoritos]);
+  listas.forEach((l) => { l.musicas = l.itens.filter((i) => i.tipo === 'musica').map((i) => i.id); });
   salvar('repertorio:listas', listas);
   salvar('repertorio:lista-ativa', listaAtivaId);
   salvar('repertorio:evento', listas[0].musicas);
@@ -85,22 +90,75 @@ function renderSeletorListas() {
   });
   $('#lista-excluir').disabled = listas.length <= 1;
 }
+function renderRoteiro() {
+  const lista = $('#lista');
+  lista.className = 'lista';
+  lista.innerHTML = '';
+  const termo = normalizar($('#busca').value.trim());
+  const todos = listaAtiva().itens;
+  const qtdMusicas = todos.filter((i) => i.tipo === 'musica').length;
+  $('#status').textContent = `Roteiro de “${listaAtiva().nome}”: ${qtdMusicas} música(s), na ordem do show.`;
+  const vazio = $('#vazio');
+  vazio.classList.toggle('oculto', todos.length > 0);
+  vazio.textContent = `“${listaAtiva().nome}” está vazio. Adicione músicas abrindo cada uma, e falas pelo botão “💬 Fala / descontração”.`;
+  let numero = 0;
+  todos.forEach((item, indiceReal) => {
+    if (item.tipo === 'musica') {
+      const m = porId(item.id);
+      if (!m) return;
+      numero += 1;
+      if (termo && !normalizar(`${m.title} ${m.artist}`).includes(termo)) return;
+      const li = document.createElement('li');
+      li.className = 'item';
+      const abrir = document.createElement('button');
+      abrir.type = 'button'; abrir.className = 'abrir';
+      const titulo = document.createElement('strong');
+      titulo.textContent = `${numero}. ${m.title}`;
+      const sub = document.createElement('small');
+      sub.textContent = [m.artist, (m.lyricsStart || '').split('\n')[0]].filter(Boolean).join(' · ');
+      abrir.append(titulo, sub);
+      abrir.addEventListener('click', () => abrirMusica(m.id));
+      const tom = document.createElement('span');
+      tom.className = 'tom'; tom.textContent = m.musicalKey || '—'; tom.title = 'Tom';
+      li.append(abrir, tom, botoesOrdem(indiceReal, todos.length, m.title));
+      lista.append(li);
+    } else {
+      if (termo && !normalizar(item.texto).includes(termo)) return;
+      const li = document.createElement('li');
+      li.className = 'item fala';
+      const abrir = document.createElement('button');
+      abrir.type = 'button'; abrir.className = 'abrir';
+      const rotulo = document.createElement('span');
+      rotulo.className = 'fala-rotulo'; rotulo.textContent = '💬 Fala / descontração';
+      const texto = document.createElement('strong');
+      texto.textContent = item.texto;
+      const dica = document.createElement('small');
+      dica.textContent = 'Toque para editar';
+      abrir.append(rotulo, texto, dica);
+      abrir.addEventListener('click', () => {
+        const novo = (prompt('Editar fala / descontração:', item.texto) || '').trim();
+        if (!novo) return;
+        item.texto = novo;
+        persistir(); renderLista();
+      });
+      li.append(abrir, botoesOrdem(indiceReal, todos.length, 'fala'));
+      lista.append(li);
+    }
+  });
+}
 function renderLista() {
   renderSeletorListas();
+  if (visao === 'evento') { renderRoteiro(); return; }
   const lista = $('#lista');
   lista.className = visualizacao === 'grade' ? 'lista grade' : 'lista';
   const itens = filtradas();
   lista.innerHTML = '';
-  $('#status').textContent = visao === 'evento'
-    ? `${itens.length} música(s) em “${listaAtiva().nome}”, na ordem de tocar.`
-    : `${itens.length} de ${musicas.length} música(s).`;
+  $('#status').textContent = `${itens.length} de ${musicas.length} música(s).`;
   const vazio = $('#vazio');
   vazio.classList.toggle('oculto', itens.length > 0);
   vazio.textContent = visao === 'favoritos'
     ? 'Nenhum favorito ainda. Abra uma música e toque em “Favoritar”.'
-    : visao === 'evento'
-      ? `“${listaAtiva().nome}” está vazio. Abra uma música e adicione a este repertório.`
-      : 'Nenhuma música encontrada para essa busca.';
+    : 'Nenhuma música encontrada para essa busca.';
 
   itens.forEach((m, indice) => {
     const li = document.createElement('li');
@@ -109,7 +167,7 @@ function renderLista() {
     abrir.type = 'button';
     abrir.className = 'abrir';
     const titulo = document.createElement('strong');
-    titulo.textContent = (visao === 'evento' ? `${indice + 1}. ` : '') + m.title;
+    titulo.textContent = m.title;
     const sub = document.createElement('small');
     sub.textContent = [m.artist, (m.lyricsStart || '').split('\n')[0]].filter(Boolean).join(' · ');
     abrir.append(titulo, sub);
@@ -120,29 +178,36 @@ function renderLista() {
     tom.title = 'Tom';
     li.append(abrir, tom);
 
-    if (visao === 'evento') {
-      const ordem = document.createElement('div');
-      ordem.className = 'ordem';
-      const subir = document.createElement('button');
-      subir.type = 'button'; subir.textContent = '↑'; subir.setAttribute('aria-label', `Subir ${m.title}`);
-      subir.disabled = indice === 0;
-      subir.addEventListener('click', () => mover(indice, -1));
-      const descer = document.createElement('button');
-      descer.type = 'button'; descer.textContent = '↓'; descer.setAttribute('aria-label', `Descer ${m.title}`);
-      descer.disabled = indice === itens.length - 1;
-      descer.addEventListener('click', () => mover(indice, 1));
-      ordem.append(subir, descer);
-      li.append(ordem);
-    }
     lista.append(li);
   });
 }
 function mover(indice, delta) {
-  const musicasLista = listaAtiva().musicas;
+  const itensLista = listaAtiva().itens;
   const destino = indice + delta;
-  if (destino < 0 || destino >= musicasLista.length) return;
-  [musicasLista[indice], musicasLista[destino]] = [musicasLista[destino], musicasLista[indice]];
+  if (destino < 0 || destino >= itensLista.length) return;
+  [itensLista[indice], itensLista[destino]] = [itensLista[destino], itensLista[indice]];
   persistir(); renderLista();
+}
+function botoesOrdem(indiceReal, total, rotulo) {
+  const ordem = document.createElement('div');
+  ordem.className = 'ordem';
+  const subir = document.createElement('button');
+  subir.type = 'button'; subir.textContent = '↑'; subir.setAttribute('aria-label', `Subir ${rotulo}`);
+  subir.disabled = indiceReal === 0;
+  subir.addEventListener('click', () => mover(indiceReal, -1));
+  const descer = document.createElement('button');
+  descer.type = 'button'; descer.textContent = '↓'; descer.setAttribute('aria-label', `Descer ${rotulo}`);
+  descer.disabled = indiceReal === total - 1;
+  descer.addEventListener('click', () => mover(indiceReal, 1));
+  const remover = document.createElement('button');
+  remover.type = 'button'; remover.textContent = '✕'; remover.className = 'remover';
+  remover.setAttribute('aria-label', `Remover ${rotulo} do repertório`);
+  remover.addEventListener('click', () => {
+    listaAtiva().itens.splice(indiceReal, 1);
+    persistir(); renderLista();
+  });
+  ordem.append(subir, descer, remover);
+  return ordem;
 }
 
 function mostrarVisao(nova) {
@@ -340,7 +405,7 @@ document.querySelectorAll('[data-ordenacao]').forEach((b) => b.addEventListener(
 $('#lista-nova').addEventListener('click', () => {
   const nome = (prompt('Nome do novo repertório (ex.: Show Itupeva):') || '').trim();
   if (!nome) return;
-  const nova = { id: `lista-${Date.now()}`, nome, musicas: [] };
+  const nova = { id: `lista-${Date.now()}`, nome, musicas: [], itens: [] };
   listas.push(nova);
   listaAtivaId = nova.id;
   persistir(); renderLista();
@@ -349,6 +414,12 @@ $('#lista-renomear').addEventListener('click', () => {
   const nome = (prompt('Novo nome do repertório:', listaAtiva().nome) || '').trim();
   if (!nome) return;
   listaAtiva().nome = nome;
+  persistir(); renderLista();
+});
+$('#lista-fala').addEventListener('click', () => {
+  const texto = (prompt('Fala / descontração (ex.: apresentar a banda, brincadeira com o público, intervalo):') || '').trim();
+  if (!texto) return;
+  listaAtiva().itens.push({ tipo: 'texto', texto });
   persistir(); renderLista();
 });
 $('#lista-excluir').addEventListener('click', () => {
@@ -385,7 +456,11 @@ $('#d-favorito').addEventListener('click', () => {
 $('#d-lista-select').addEventListener('change', (e) => { listaAtivaId = e.target.value; persistir(); renderDetalhe(); });
 $('#d-evento').addEventListener('click', () => {
   const l = listaAtiva();
-  l.musicas = l.musicas.includes(atual.id) ? l.musicas.filter((id) => id !== atual.id) : [...l.musicas, atual.id];
+  if (l.itens.some((i) => i.tipo === 'musica' && i.id === atual.id)) {
+    l.itens = l.itens.filter((i) => !(i.tipo === 'musica' && i.id === atual.id));
+  } else {
+    l.itens.push({ tipo: 'musica', id: atual.id });
+  }
   persistir(); renderDetalhe();
 });
 $('#fonte-menor').addEventListener('click', () => { fonte = Math.max(14, fonte - 2); persistir(); renderDetalhe(); });
