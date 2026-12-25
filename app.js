@@ -166,10 +166,11 @@ function renderRoteiro() {
       dica.textContent = 'Toque para editar';
       abrir.append(rotulo, texto, dica);
       abrir.addEventListener('click', () => {
-        const novo = (prompt('Editar fala / descontração:', item.texto) || '').trim();
-        if (!novo) return;
-        item.texto = novo;
-        persistir(); renderLista();
+        pedirTexto({ titulo: 'Editar fala / descontração', valor: item.texto }, (novo) => {
+          if (!novo) return;
+          item.texto = novo;
+          persistir(); renderLista();
+        });
       });
       li.append(abrir, botoesOrdem(indiceReal, todos.length, 'fala'));
       lista.append(li);
@@ -432,19 +433,46 @@ $('#cfg-vel-menor').addEventListener('click', () => { velocidade = Math.max(1, v
 $('#cfg-vel-maior').addEventListener('click', () => { velocidade = Math.min(10, velocidade + 1); persistir(); atualizarRolagem(); });
 document.querySelectorAll('[data-visualizacao]').forEach((b) => b.addEventListener('click', () => { visualizacao = b.dataset.visualizacao; persistir(); renderLista(); }));
 document.querySelectorAll('[data-ordenacao]').forEach((b) => b.addEventListener('click', () => { ordenacao = b.dataset.ordenacao; persistir(); renderLista(); }));
+let mtCallback = null;
+function pedirTexto({ titulo, descricao = '', valor = '', placeholder = '', rotuloSalvar = 'Salvar', semCampo = false }, callback) {
+  $('#mt-titulo').textContent = titulo;
+  $('#mt-descricao').textContent = descricao;
+  const campo = $('#mt-campo');
+  campo.value = valor;
+  campo.placeholder = placeholder;
+  campo.classList.toggle('oculto', semCampo);
+  $('#mt-salvar').textContent = rotuloSalvar;
+  mtCallback = callback;
+  $('#modal-texto').classList.remove('oculto');
+  if (!semCampo) campo.focus();
+}
+$('#mt-cancelar').addEventListener('click', () => $('#modal-texto').classList.add('oculto'));
+$('#modal-texto').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-texto') e.target.classList.add('oculto');
+});
+$('#mt-salvar').addEventListener('click', () => {
+  const valor = $('#mt-campo').value.trim();
+  $('#modal-texto').classList.add('oculto');
+  if (mtCallback) mtCallback(valor);
+});
+$('#mt-campo').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('#mt-salvar').click();
+});
 $('#lista-nova').addEventListener('click', () => {
-  const nome = (prompt('Nome do novo repertório (ex.: Show Itupeva):') || '').trim();
-  if (!nome) return;
-  const nova = { id: `lista-${Date.now()}`, nome, musicas: [], itens: [] };
-  listas.push(nova);
-  listaAtivaId = nova.id;
-  persistir(); renderLista();
+  pedirTexto({ titulo: 'Novo repertório', placeholder: 'Ex.: Show Itupeva, 1ª parte, Resenha…' }, (nome) => {
+    if (!nome) return;
+    const nova = { id: `lista-${Date.now()}`, nome, musicas: [], itens: [] };
+    listas.push(nova);
+    listaAtivaId = nova.id;
+    persistir(); renderLista();
+  });
 });
 $('#lista-renomear').addEventListener('click', () => {
-  const nome = (prompt('Novo nome do repertório:', listaAtiva().nome) || '').trim();
-  if (!nome) return;
-  listaAtiva().nome = nome;
-  persistir(); renderLista();
+  pedirTexto({ titulo: 'Renomear repertório', valor: listaAtiva().nome }, (nome) => {
+    if (!nome) return;
+    listaAtiva().nome = nome;
+    persistir(); renderLista();
+  });
 });
 let potSelecionadas = [];
 let potEditando = null;
@@ -499,7 +527,7 @@ $('#modal-potpourri').addEventListener('click', (e) => {
   if (e.target.id === 'modal-potpourri') e.target.classList.add('oculto');
 });
 $('#pot-salvar').addEventListener('click', () => {
-  if (potSelecionadas.length < 2) { alert('Escolha pelo menos 2 músicas para o pot-pourri.'); return; }
+  if (potSelecionadas.length < 2) { $('#pot-selecionadas').textContent = 'Escolha pelo menos 2 músicas para o pot-pourri.'; return; }
   const item = { tipo: 'potpourri', nome: $('#pot-nome').value.trim(), musicas: [...potSelecionadas] };
   if (potEditando !== null) listaAtiva().itens[potEditando] = item;
   else listaAtiva().itens.push(item);
@@ -507,17 +535,28 @@ $('#pot-salvar').addEventListener('click', () => {
   persistir(); renderLista();
 });
 $('#lista-fala').addEventListener('click', () => {
-  const texto = (prompt('Fala / descontração (ex.: apresentar a banda, brincadeira com o público, intervalo):') || '').trim();
-  if (!texto) return;
-  listaAtiva().itens.push({ tipo: 'texto', texto });
-  persistir(); renderLista();
+  pedirTexto({
+    titulo: '💬 Fala / descontração',
+    descricao: 'Entra no roteiro entre as músicas, na ordem do show.',
+    placeholder: 'Ex.: apresentar a banda, brincadeira com o público, intervalo…',
+  }, (texto) => {
+    if (!texto) return;
+    listaAtiva().itens.push({ tipo: 'texto', texto });
+    persistir(); renderLista();
+  });
 });
 $('#lista-excluir').addEventListener('click', () => {
   if (listas.length <= 1) return;
-  if (!confirm(`Excluir o repertório “${listaAtiva().nome}”? As músicas continuam no app, só sai esta lista.`)) return;
-  listas = listas.filter((l) => l.id !== listaAtivaId);
-  listaAtivaId = listas[0].id;
-  persistir(); renderLista();
+  pedirTexto({
+    titulo: `Excluir “${listaAtiva().nome}”?`,
+    descricao: 'As músicas continuam no app, só sai esta lista.',
+    rotuloSalvar: 'Excluir',
+    semCampo: true,
+  }, () => {
+    listas = listas.filter((l) => l.id !== listaAtivaId);
+    listaAtivaId = listas[0].id;
+    persistir(); renderLista();
+  });
 });
 $('#busca').addEventListener('input', renderLista);
 $('#voltar').addEventListener('click', () => mostrarVisao(visao === 'ajuda' || visao === 'config' ? 'todas' : visao));

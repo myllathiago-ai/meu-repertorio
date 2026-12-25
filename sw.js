@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'meu-repertorio-v10-potpourri-2026-12-25';
+const CACHE = 'meu-repertorio-v11-telinhas-do-app-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',
-  './styles.css?v=10',
-  './app.js?v=10',
+  './styles.css?v=11',
+  './app.js?v=11',
   './manifest.webmanifest',
   './data/songs.json',
   './icons/icon.svg',

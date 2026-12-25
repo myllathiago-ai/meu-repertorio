@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <header class="topo">
@@ -174,7 +174,19 @@
   </div>
 </div>
 
+<div id="modal-texto" class="modal oculto" role="dialog" aria-modal="true">
+  <div class="modal-caixa">
+    <h2 id="mt-titulo"></h2>
+    <p id="mt-descricao" class="config-nota"></p>
+    <input id="mt-campo" type="text" maxlength="120">
+    <div class="modal-acoes">
+      <button id="mt-cancelar" class="btn" type="button">Cancelar</button>
+      <button id="mt-salvar" class="btn" type="button">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 </body>
 </html>
