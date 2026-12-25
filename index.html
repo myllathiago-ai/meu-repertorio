@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Repertório de samba e pagode para consultar no celular, inclusive offline.">
+<title>Meu Repertório</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topo">
+  <div>
+    <h1>Meu Repertório</h1>
+    <p id="resumo">Carregando músicas…</p>
+  </div>
+  <button id="btn-instalar" class="btn oculto" type="button">Instalar</button>
+</header>
+
+<nav class="abas-principais" aria-label="Seções">
+  <button type="button" data-visao="todas" class="ativo">Todas</button>
+  <button type="button" data-visao="favoritos">Favoritos</button>
+  <button type="button" data-visao="evento">Lista do evento <span id="qtd-evento"></span></button>
+  <button type="button" data-visao="ajuda">Instalar / ajuda</button>
+</nav>
+
+<main>
+  <section id="visao-lista">
+    <label class="busca">
+      <span class="sr">Buscar por música ou artista</span>
+      <input id="busca" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música ou artista…">
+    </label>
+    <p id="status" role="status"></p>
+    <ul id="lista" class="lista"></ul>
+    <p id="vazio" class="vazio oculto"></p>
+  </section>
+
+  <section id="visao-ajuda" class="ajuda oculto">
+    <h2>Como instalar e usar offline</h2>
+    <p>Abra este link uma vez com internet. Depois, o repertório fica salvo no aparelho e abre sem conexão.</p>
+    <h3>Android (Chrome)</h3>
+    <ol>
+      <li>Toque no botão <strong>Instalar</strong>, se ele aparecer; ou abra o menu ⋮ do Chrome.</li>
+      <li>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+    </ol>
+    <h3>iPhone (Safari)</h3>
+    <ol>
+      <li>Toque em <strong>Compartilhar</strong>.</li>
+      <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+    </ol>
+    <p>Na primeira versão, amigos apenas visualizam o repertório. Favoritos e lista do evento ficam salvos só neste aparelho.</p>
+  </section>
+
+  <article id="detalhe" class="detalhe oculto" aria-live="polite">
+    <button id="voltar" class="btn voltar" type="button">← Voltar</button>
+    <h2 id="d-titulo"></h2>
+    <p id="d-artista" class="artista"></p>
+    <p class="meta"><span id="d-tom"></span><span id="d-intro"></span></p>
+    <div class="acoes">
+      <button id="d-favorito" class="btn" type="button"></button>
+      <button id="d-evento" class="btn" type="button"></button>
+    </div>
+    <div class="fonte" aria-label="Tamanho da fonte">
+      <span>Fonte</span>
+      <button id="fonte-menor" class="btn" type="button" aria-label="Diminuir fonte">A−</button>
+      <button id="fonte-maior" class="btn" type="button" aria-label="Aumentar fonte">A+</button>
+    </div>
+    <div class="abas" role="tablist" aria-label="Letra ou cifra">
+      <button id="aba-letra" type="button" role="tab" class="ativo">Letra</button>
+      <button id="aba-cifra" type="button" role="tab">Cifra</button>
+    </div>
+    <pre id="d-texto"></pre>
+  </article>
+</main>
+
+<footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
