@@ -24,7 +24,7 @@ let repertorioAberto = false;
 let eventos = ler('repertorio:eventos', []);
 let eventoAbertoId = null;
 const TIPOS_EVENTO = ['Casamento', 'Festa', 'Aniversário', 'Bar', 'Casa noturna', 'Praia', 'Velório', 'Corporativo', 'Formatura', 'Igreja', 'Outro'];
-const INSTRUMENTOS = ['Voz', 'Violão', 'Cavaquinho', 'Percussão', 'Pandeiro', 'Bateria', 'Baixo', 'Teclado', 'Guitarra', 'Banjo', 'Sax', 'Trompete', 'Trombone', 'Flauta', 'Outro'];
+const INSTRUMENTOS = ['Voz', 'Violão', 'Cavaquinho', 'Percussão', 'Pandeiro', 'Repique', 'Tantã', 'Surdo', 'Bateria', 'Baixo', 'Teclado', 'Guitarra', 'Banjo', 'Sax', 'Trompete', 'Trombone', 'Flauta', 'Outro'];
 let editandoRoteiro = false;
 let visualizacao = ler('repertorio:visualizacao', 'lista') === 'grade' ? 'grade' : 'lista';
 let ordenacao = ler('repertorio:ordenacao', 'musica') === 'artista' ? 'artista' : 'musica';
