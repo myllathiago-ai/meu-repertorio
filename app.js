@@ -5,7 +5,7 @@ const ler = (chave, padrao) => { try { return JSON.parse(localStorage.getItem(ch
 const salvar = (chave, valor) => localStorage.setItem(chave, JSON.stringify(valor));
 
 let musicas = [];
-let visao = 'todas';
+let visao = 'evento';
 let atual = null;
 let aba = 'letra';
 let favoritos = new Set(ler('repertorio:favoritos', []));
