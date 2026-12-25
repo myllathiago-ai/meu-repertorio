@@ -359,3 +359,11 @@ input[type="date"],input[type="time"]{color-scheme:dark}
 #ev-componentes .item strong{font-size:1rem}
 #ev-componentes .tom{padding:.22rem .65rem;font-size:.85rem}
 #ev-componentes .abrir{min-height:0;align-self:center}
+
+.texto-caixa{position:relative}
+.texto-caixa pre{padding-bottom:3.4rem}
+.texto-caixa .fonte{
+  position:absolute;right:.6rem;bottom:.6rem;z-index:2;display:flex;gap:.35rem;
+  background:rgba(20,8,38,.72);border:1px solid var(--borda);border-radius:999px;padding:.3rem;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
