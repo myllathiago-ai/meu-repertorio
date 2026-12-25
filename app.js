@@ -11,11 +11,19 @@ let aba = 'letra';
 let favoritos = new Set(ler('repertorio:favoritos', []));
 let evento = ler('repertorio:evento', []);
 let fonte = Number(ler('repertorio:fonte', 18)) || 18;
+let velocidade = Math.min(10, Math.max(1, Number(ler('repertorio:velocidade', 3)) || 3));
+let rolando = false;
+let pausado = false;
+let quadroRolagem = null;
+let ultimoQuadro = null;
+let posicaoRolagem = 0;
+let travaTela = null;
 
 function persistir() {
   salvar('repertorio:favoritos', [...favoritos]);
   salvar('repertorio:evento', evento);
   salvar('repertorio:fonte', fonte);
+  salvar('repertorio:velocidade', velocidade);
   $('#qtd-evento').textContent = evento.length ? `(${evento.length})` : '';
 }
 function porId(id) { return musicas.find((m) => m.id === id); }
@@ -87,6 +95,7 @@ function mover(indice, delta) {
 }
 
 function mostrarVisao(nova) {
+  pararRolagem();
   visao = nova;
   document.querySelectorAll('[data-visao]').forEach((b) => b.classList.toggle('ativo', b.dataset.visao === nova));
   $('#detalhe').classList.add('oculto');
@@ -165,6 +174,56 @@ function ajustarCifra(texto, colunas) {
   return saida.join('\n');
 }
 
+// Rolagem automática da letra/cifra, com velocidade ajustável e tela acesa.
+function atualizarRolagem() {
+  $('#rolagem-btn').textContent = rolando ? '⏸ Pausar' : (pausado ? '▶ Continuar' : '▶ Rolar');
+  $('#vel-rotulo').textContent = `Vel. ${velocidade}`;
+}
+async function travarTela() {
+  try { travaTela = await navigator.wakeLock?.request('screen'); } catch { travaTela = null; }
+}
+function soltarTela() {
+  travaTela?.release().catch(() => {});
+  travaTela = null;
+}
+function pararRolagem(resetar = true) {
+  rolando = false;
+  if (resetar) pausado = false;
+  if (quadroRolagem) cancelAnimationFrame(quadroRolagem);
+  quadroRolagem = null;
+  ultimoQuadro = null;
+  soltarTela();
+  atualizarRolagem();
+}
+function passoRolagem(agora) {
+  if (!rolando) return;
+  if (ultimoQuadro === null) ultimoQuadro = agora;
+  const segundos = Math.min(0.1, (agora - ultimoQuadro) / 1000);
+  ultimoQuadro = agora;
+  const pixelsPorSegundo = 12 * Math.pow(1.35, velocidade - 1);
+  posicaoRolagem += pixelsPorSegundo * segundos;
+  window.scrollTo(0, posicaoRolagem);
+  const fim = document.documentElement.scrollHeight - window.innerHeight - 2;
+  if (posicaoRolagem >= fim) { pararRolagem(); return; }
+  quadroRolagem = requestAnimationFrame(passoRolagem);
+}
+function iniciarRolagem() {
+  if (!pausado) {
+    const texto = $('#d-texto');
+    const destino = texto.getBoundingClientRect().top + window.scrollY - 150;
+    if (window.scrollY < destino - 40 || window.scrollY > destino + window.innerHeight) {
+      window.scrollTo(0, Math.max(0, destino));
+    }
+  }
+  pausado = false;
+  rolando = true;
+  posicaoRolagem = window.scrollY;
+  ultimoQuadro = null;
+  atualizarRolagem();
+  travarTela();
+  quadroRolagem = requestAnimationFrame(passoRolagem);
+}
+
 function renderDetalhe() {
   if (!atual) return;
   $('#d-titulo').textContent = atual.title;
@@ -189,8 +248,10 @@ function renderDetalhe() {
     texto.style.fontSize = `${fonte}px`;
     texto.textContent = atual.fullLyrics || '';
   }
+  atualizarRolagem();
 }
 function abrirMusica(id) {
+  pararRolagem();
   atual = porId(id);
   if (!atual) return;
   aba = 'letra';
@@ -204,8 +265,25 @@ function abrirMusica(id) {
 document.querySelectorAll('[data-visao]').forEach((b) => b.addEventListener('click', () => mostrarVisao(b.dataset.visao)));
 $('#busca').addEventListener('input', renderLista);
 $('#voltar').addEventListener('click', () => mostrarVisao(visao === 'ajuda' ? 'todas' : visao));
-$('#aba-letra').addEventListener('click', () => { aba = 'letra'; renderDetalhe(); });
-$('#aba-cifra').addEventListener('click', () => { aba = 'cifra'; renderDetalhe(); });
+$('#aba-letra').addEventListener('click', () => { pararRolagem(); aba = 'letra'; renderDetalhe(); });
+$('#aba-cifra').addEventListener('click', () => { pararRolagem(); aba = 'cifra'; renderDetalhe(); });
+$('#rolagem-btn').addEventListener('click', () => {
+  if (rolando) { pausado = true; pararRolagem(false); }
+  else iniciarRolagem();
+});
+$('#vel-menor').addEventListener('click', () => { velocidade = Math.max(1, velocidade - 1); persistir(); atualizarRolagem(); });
+$('#vel-maior').addEventListener('click', () => { velocidade = Math.min(10, velocidade + 1); persistir(); atualizarRolagem(); });
+$('#rolagem-topo').addEventListener('click', () => {
+  pararRolagem();
+  const texto = $('#d-texto');
+  window.scrollTo({ top: Math.max(0, texto.getBoundingClientRect().top + window.scrollY - 150), behavior: 'smooth' });
+});
+document.addEventListener('pointerdown', (e) => {
+  if (rolando && !e.target.closest('.rolagem')) { pausado = true; pararRolagem(false); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (rolando && document.visibilityState === 'visible') travarTela();
+});
 $('#d-favorito').addEventListener('click', () => {
   favoritos.has(atual.id) ? favoritos.delete(atual.id) : favoritos.add(atual.id);
   persistir(); renderDetalhe();

@@ -117,6 +117,24 @@ pre{
   box-shadow:0 14px 36px rgba(0,0,0,.4);
 }
 pre.cifra{white-space:pre-wrap;overflow-x:hidden;overflow-wrap:anywhere}
+.detalhe{padding-bottom:5.5rem}
+.rolagem{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:.75rem;z-index:7;
+  width:min(560px,calc(100% - 1.5rem));
+  display:flex;gap:.5rem;align-items:center;justify-content:space-between;
+  padding:.55rem;border-radius:999px;
+  background:rgba(26,5,51,.85);border:1px solid var(--borda);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 14px 36px rgba(0,0,0,.45);
+}
+.rolagem .btn{min-height:44px}
+.velocidade{display:flex;gap:.45rem;align-items:center;font-weight:800}
+.velocidade .btn{
+  background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;
+  min-width:44px;padding:.55rem .7rem;
+}
+#vel-rotulo{min-width:3.6rem;text-align:center}
+#rolagem-topo{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;min-width:44px}
 @media(max-width:560px){
   .abas-principais{top:80px}
   .detalhe h2{font-size:1.7rem}
