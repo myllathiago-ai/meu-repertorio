@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 <header class="topo">
@@ -26,6 +26,7 @@
 <nav class="abas-principais" aria-label="Seções">
   <button type="button" data-visao="evento" class="ativo">Meus repertórios <span id="qtd-evento"></span></button>
   <button type="button" data-visao="todas">Todas</button>
+  <button type="button" data-visao="eventos">Eventos</button>
   <button type="button" data-visao="favoritos">Favoritos</button>
   <button type="button" data-visao="ajuda">Instalar / ajuda</button>
   <button type="button" data-visao="config">Configurações</button>
@@ -66,6 +67,27 @@
     <p id="status" role="status"></p>
     <ul id="lista" class="lista"></ul>
     <p id="vazio" class="vazio oculto"></p>
+  </section>
+
+  <section id="visao-eventos" class="oculto">
+    <div id="eventos-lista">
+      <div class="acoes-listas">
+        <button id="evento-novo" class="btn" type="button">＋ Novo evento</button>
+      </div>
+      <p id="eventos-status" role="status"></p>
+      <ul id="lista-eventos" class="lista"></ul>
+      <p id="eventos-vazio" class="vazio oculto">Nenhum evento ainda. Toque em “＋ Novo evento” para cadastrar o primeiro.</p>
+    </div>
+    <div id="evento-detalhe" class="oculto">
+      <div class="cab-musica">
+        <button id="voltar-eventos" class="btn voltar" type="button" aria-label="Voltar para a lista de eventos">←</button>
+        <h2 id="ev-titulo"></h2>
+        <button id="ev-editar" class="btn" type="button">✏️ Editar</button>
+      </div>
+      <div id="ev-info" class="ev-info"></div>
+      <h3 class="ev-subtitulo">Componentes</h3>
+      <ul id="ev-componentes" class="lista roteiro"></ul>
+    </div>
   </section>
 
   <section id="visao-ajuda" class="ajuda oculto">
@@ -222,7 +244,36 @@
   </div>
 </div>
 
+<div id="modal-evento" class="modal oculto" role="dialog" aria-modal="true" aria-label="Cadastrar evento">
+  <div class="modal-caixa">
+    <h2 id="me-titulo">Novo evento</h2>
+    <label class="me-campo"><span>Nome do evento</span>
+      <input id="me-nome" type="text" maxlength="60" placeholder="Ex.: Casamento da Ana e do Pedro"></label>
+    <label class="me-campo"><span>Tipo de evento</span>
+      <select id="me-tipo"></select></label>
+    <div class="me-linha">
+      <label class="me-campo"><span>Data</span>
+        <input id="me-data" type="date"></label>
+      <label class="me-campo"><span>Horário</span>
+        <input id="me-hora" type="time"></label>
+    </div>
+    <label class="me-campo"><span>Local</span>
+      <input id="me-local" type="text" maxlength="80" placeholder="Ex.: Salão Estrela, Osasco"></label>
+    <label class="me-campo"><span>Total de componentes</span>
+      <input id="me-total" type="number" min="0" max="30" inputmode="numeric" value="0"></label>
+    <div id="me-componentes"></div>
+    <label class="me-campo"><span>Observações</span>
+      <input id="me-obs" type="text" maxlength="160" placeholder="Ex.: chegar 1h antes, som do local"></label>
+    <p id="me-erro" class="config-nota"></p>
+    <div class="modal-acoes">
+      <button id="me-excluir" class="btn oculto" type="button">Excluir</button>
+      <button id="me-cancelar" class="btn" type="button">Cancelar</button>
+      <button id="me-salvar" class="btn" type="button">Salvar evento</button>
+    </div>
+  </div>
+</div>
+
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=21" defer></script>
+<script src="app.js?v=22" defer></script>
 </body>
 </html>

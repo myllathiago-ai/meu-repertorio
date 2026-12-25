@@ -21,6 +21,10 @@ let listaAtivaId = ler('repertorio:lista-ativa', listas[0].id);
 if (!listas.some((l) => l.id === listaAtivaId)) listaAtivaId = listas[0].id;
 const listaAtiva = () => listas.find((l) => l.id === listaAtivaId) || listas[0];
 let repertorioAberto = false;
+let eventos = ler('repertorio:eventos', []);
+let eventoAbertoId = null;
+const TIPOS_EVENTO = ['Casamento', 'Festa', 'Aniversário', 'Bar', 'Casa noturna', 'Praia', 'Velório', 'Corporativo', 'Formatura', 'Igreja', 'Outro'];
+const INSTRUMENTOS = ['Voz', 'Violão', 'Cavaquinho', 'Percussão', 'Pandeiro', 'Bateria', 'Baixo', 'Teclado', 'Guitarra', 'Banjo', 'Sax', 'Trompete', 'Trombone', 'Flauta', 'Outro'];
 let editandoRoteiro = false;
 let visualizacao = ler('repertorio:visualizacao', 'lista') === 'grade' ? 'grade' : 'lista';
 let ordenacao = ler('repertorio:ordenacao', 'musica') === 'artista' ? 'artista' : 'musica';
@@ -45,6 +49,7 @@ function persistir() {
   salvar('repertorio:evento', listas[0].musicas);
   salvar('repertorio:visualizacao', visualizacao);
   salvar('repertorio:ordenacao', ordenacao);
+  salvar('repertorio:eventos', eventos);
   salvar('repertorio:fonte', fonte);
   salvar('repertorio:velocidade', velocidade);
   salvar('repertorio:nome', nomeUsuario);
@@ -283,18 +288,136 @@ function botoesOrdem(indiceReal, total, rotulo) {
   return ordem;
 }
 
+function formatarData(iso) {
+  if (!iso) return '';
+  const [ano, mes, dia] = iso.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+function renderEventos() {
+  const aberto = eventos.find((e) => e.id === eventoAbertoId);
+  $('#eventos-lista').classList.toggle('oculto', !!aberto);
+  $('#evento-detalhe').classList.toggle('oculto', !aberto);
+  if (aberto) {
+    $('#ev-titulo').textContent = aberto.nome || aberto.tipo || 'Evento';
+    const info = $('#ev-info');
+    info.innerHTML = '';
+    [aberto.tipo, formatarData(aberto.data), aberto.hora, aberto.local, aberto.obs]
+      .filter(Boolean)
+      .forEach((texto) => {
+        const span = document.createElement('span');
+        span.textContent = texto;
+        info.append(span);
+      });
+    const ul = $('#ev-componentes');
+    ul.innerHTML = '';
+    (aberto.componentes || []).forEach((c, i) => {
+      const li = document.createElement('li');
+      li.className = 'item';
+      const bloco = document.createElement('div');
+      bloco.className = 'abrir';
+      const nome = document.createElement('strong');
+      nome.textContent = `${i + 1}. ${c.nome || 'Sem nome'}`;
+      bloco.append(nome);
+      const inst = document.createElement('span');
+      inst.className = 'tom';
+      inst.textContent = c.instrumento || '—';
+      li.append(bloco, inst);
+      ul.append(li);
+    });
+    if (!(aberto.componentes || []).length) {
+      const li = document.createElement('li');
+      li.className = 'item';
+      li.textContent = 'Nenhum componente cadastrado.';
+      ul.append(li);
+    }
+    return;
+  }
+  const ordenados = [...eventos].sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999'));
+  $('#eventos-status').textContent = `${eventos.length} evento(s). Toque em um para abrir.`;
+  $('#eventos-vazio').classList.toggle('oculto', eventos.length > 0);
+  const ul = $('#lista-eventos');
+  ul.innerHTML = '';
+  ordenados.forEach((e) => {
+    const li = document.createElement('li');
+    li.className = 'item';
+    const abrir = document.createElement('button');
+    abrir.type = 'button'; abrir.className = 'abrir';
+    const titulo = document.createElement('strong');
+    titulo.textContent = e.nome || e.tipo || 'Evento';
+    const sub = document.createElement('small');
+    sub.textContent = [e.tipo, formatarData(e.data), e.hora, e.local, `${(e.componentes || []).length} componente(s)`]
+      .filter(Boolean).join(' · ');
+    abrir.append(titulo, sub);
+    abrir.addEventListener('click', () => { eventoAbertoId = e.id; renderEventos(); window.scrollTo({ top: 0 }); });
+    const seta = document.createElement('span');
+    seta.className = 'tom'; seta.textContent = '›';
+    li.append(abrir, seta);
+    ul.append(li);
+  });
+}
+let eventoEditandoId = null;
+function preencherOpcoes(select, opcoes, valor) {
+  select.innerHTML = '';
+  opcoes.forEach((op) => {
+    const o = document.createElement('option');
+    o.value = op; o.textContent = op;
+    select.append(o);
+  });
+  if (valor && opcoes.includes(valor)) select.value = valor;
+}
+function renderComponentesForm(valores = []) {
+  const total = Math.min(30, Math.max(0, Number($('#me-total').value) || 0));
+  const caixa = $('#me-componentes');
+  const atuais = [...caixa.querySelectorAll('.me-componente')].map((linha) => ({
+    nome: linha.querySelector('input').value,
+    instrumento: linha.querySelector('select').value,
+  }));
+  caixa.innerHTML = '';
+  for (let i = 0; i < total; i += 1) {
+    const valor = valores[i] || atuais[i] || {};
+    const linha = document.createElement('div');
+    linha.className = 'me-componente';
+    const nome = document.createElement('input');
+    nome.type = 'text'; nome.maxLength = 40;
+    nome.placeholder = `Nome do componente ${i + 1}`;
+    nome.value = valor.nome || '';
+    const instrumento = document.createElement('select');
+    instrumento.setAttribute('aria-label', `Instrumento do componente ${i + 1}`);
+    preencherOpcoes(instrumento, INSTRUMENTOS, valor.instrumento);
+    linha.append(nome, instrumento);
+    caixa.append(linha);
+  }
+}
+function abrirFormEvento(evento = null) {
+  eventoEditandoId = evento?.id || null;
+  $('#me-titulo').textContent = evento ? 'Editar evento' : 'Novo evento';
+  $('#me-nome').value = evento?.nome || '';
+  preencherOpcoes($('#me-tipo'), TIPOS_EVENTO, evento?.tipo);
+  $('#me-data').value = evento?.data || '';
+  $('#me-hora').value = evento?.hora || '';
+  $('#me-local').value = evento?.local || '';
+  $('#me-obs').value = evento?.obs || '';
+  $('#me-total').value = (evento?.componentes || []).length;
+  $('#me-erro').textContent = '';
+  $('#me-excluir').classList.toggle('oculto', !evento);
+  $('#me-componentes').innerHTML = '';
+  renderComponentesForm(evento?.componentes || []);
+  $('#modal-evento').classList.remove('oculto');
+}
 function mostrarVisao(nova) {
   pararRolagem();
   visao = nova;
   $('#resumo').classList.toggle('oculto', nova !== 'todas');
-  $('#busca-caixa').classList.toggle('oculto', nova === 'evento');
+  $('#busca-caixa').classList.toggle('oculto', nova === 'evento' || nova === 'eventos');
   if (nova === 'evento') { repertorioAberto = false; $('#busca').value = ''; }
   document.querySelectorAll('[data-visao]').forEach((b) => b.classList.toggle('ativo', b.dataset.visao === nova));
   $('#detalhe').classList.add('oculto');
   $('#visao-ajuda').classList.toggle('oculto', nova !== 'ajuda');
   $('#visao-config').classList.toggle('oculto', nova !== 'config');
-  $('#visao-lista').classList.toggle('oculto', nova === 'ajuda' || nova === 'config');
-  if (nova !== 'ajuda' && nova !== 'config') renderLista();
+  $('#visao-eventos').classList.toggle('oculto', nova !== 'eventos');
+  $('#visao-lista').classList.toggle('oculto', nova === 'ajuda' || nova === 'config' || nova === 'eventos');
+  if (nova === 'eventos') { eventoAbertoId = null; renderEventos(); }
+  else if (nova !== 'ajuda' && nova !== 'config') renderLista();
   window.scrollTo({ top: 0 });
 }
 
@@ -674,6 +797,55 @@ function verificarRepertorioRecebido() {
   });
   history.replaceState(null, '', location.pathname);
 }
+$('#evento-novo').addEventListener('click', () => abrirFormEvento());
+$('#voltar-eventos').addEventListener('click', () => { eventoAbertoId = null; renderEventos(); window.scrollTo({ top: 0 }); });
+$('#ev-editar').addEventListener('click', () => abrirFormEvento(eventos.find((e) => e.id === eventoAbertoId)));
+$('#me-total').addEventListener('input', () => renderComponentesForm());
+$('#me-cancelar').addEventListener('click', () => $('#modal-evento').classList.add('oculto'));
+$('#modal-evento').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-evento') e.target.classList.add('oculto');
+});
+$('#me-salvar').addEventListener('click', () => {
+  const nome = $('#me-nome').value.trim();
+  const tipo = $('#me-tipo').value;
+  if (!nome && !tipo) { $('#me-erro').textContent = 'Dê um nome ao evento ou escolha o tipo.'; return; }
+  const componentes = [...document.querySelectorAll('#me-componentes .me-componente')].map((linha) => ({
+    nome: linha.querySelector('input').value.trim(),
+    instrumento: linha.querySelector('select').value,
+  }));
+  const dados = {
+    nome, tipo,
+    data: $('#me-data').value,
+    hora: $('#me-hora').value,
+    local: $('#me-local').value.trim(),
+    obs: $('#me-obs').value.trim(),
+    componentes,
+  };
+  if (eventoEditandoId) {
+    const alvo = eventos.find((e) => e.id === eventoEditandoId);
+    Object.assign(alvo, dados);
+    eventoAbertoId = alvo.id;
+  } else {
+    const novo = { id: `evento-${Date.now()}`, ...dados };
+    eventos.push(novo);
+    eventoAbertoId = novo.id;
+  }
+  $('#modal-evento').classList.add('oculto');
+  persistir(); renderEventos();
+});
+$('#me-excluir').addEventListener('click', () => {
+  $('#modal-evento').classList.add('oculto');
+  pedirTexto({
+    titulo: 'Excluir este evento?',
+    descricao: 'Ele sai da lista de eventos deste aparelho.',
+    rotuloSalvar: 'Excluir',
+    semCampo: true,
+  }, () => {
+    eventos = eventos.filter((e) => e.id !== eventoEditandoId);
+    eventoAbertoId = null;
+    persistir(); renderEventos();
+  });
+});
 $('#lista-fala').addEventListener('click', () => {
   pedirTexto({
     titulo: '💬 Fala / descontração',
