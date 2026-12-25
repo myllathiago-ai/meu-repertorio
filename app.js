@@ -308,6 +308,11 @@ function renderEventos() {
         span.textContent = texto;
         info.append(span);
       });
+    const rep = listas.find((l) => l.id === aberto.repertorioId);
+    const botaoRep = $('#ev-repertorio');
+    botaoRep.classList.toggle('oculto', !rep);
+    if (rep) botaoRep.innerHTML = `🎶 Roteiro: <strong></strong> ›`;
+    if (rep) botaoRep.querySelector('strong').textContent = rep.nome;
     const ul = $('#ev-componentes');
     ul.innerHTML = '';
     (aberto.componentes || []).forEach((c, i) => {
@@ -393,6 +398,17 @@ function abrirFormEvento(evento = null) {
   $('#me-titulo').textContent = evento ? 'Editar evento' : 'Novo evento';
   $('#me-nome').value = evento?.nome || '';
   preencherOpcoes($('#me-tipo'), TIPOS_EVENTO, evento?.tipo);
+  const selRep = $('#me-repertorio');
+  selRep.innerHTML = '';
+  const nenhum = document.createElement('option');
+  nenhum.value = ''; nenhum.textContent = 'Nenhum';
+  selRep.append(nenhum);
+  listas.forEach((l) => {
+    const o = document.createElement('option');
+    o.value = l.id; o.textContent = l.nome;
+    selRep.append(o);
+  });
+  selRep.value = evento?.repertorioId || '';
   $('#me-data').value = evento?.data || '';
   $('#me-hora').value = evento?.hora || '';
   $('#me-local').value = evento?.local || '';
@@ -799,6 +815,15 @@ function verificarRepertorioRecebido() {
 }
 $('#evento-novo').addEventListener('click', () => abrirFormEvento());
 $('#voltar-eventos').addEventListener('click', () => { eventoAbertoId = null; renderEventos(); window.scrollTo({ top: 0 }); });
+$('#ev-repertorio').addEventListener('click', () => {
+  const aberto = eventos.find((e) => e.id === eventoAbertoId);
+  if (!aberto?.repertorioId) return;
+  listaAtivaId = aberto.repertorioId;
+  mostrarVisao('evento');
+  repertorioAberto = true;
+  editandoRoteiro = false;
+  persistir(); renderLista();
+});
 $('#ev-editar').addEventListener('click', () => abrirFormEvento(eventos.find((e) => e.id === eventoAbertoId)));
 $('#me-total').addEventListener('input', () => renderComponentesForm());
 $('#me-cancelar').addEventListener('click', () => $('#modal-evento').classList.add('oculto'));
@@ -819,6 +844,7 @@ $('#me-salvar').addEventListener('click', () => {
     hora: $('#me-hora').value,
     local: $('#me-local').value.trim(),
     obs: $('#me-obs').value.trim(),
+    repertorioId: $('#me-repertorio').value || null,
     componentes,
   };
   if (eventoEditandoId) {

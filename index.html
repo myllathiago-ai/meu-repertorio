@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 <header class="topo">
@@ -85,6 +85,7 @@
         <button id="ev-editar" class="btn" type="button">✏️ Editar</button>
       </div>
       <div id="ev-info" class="ev-info"></div>
+      <button id="ev-repertorio" class="ev-repertorio oculto" type="button"></button>
       <h3 class="ev-subtitulo">Componentes</h3>
       <ul id="ev-componentes" class="lista roteiro"></ul>
     </div>
@@ -262,6 +263,8 @@
     <label class="me-campo"><span>Total de componentes</span>
       <input id="me-total" type="number" min="0" max="30" inputmode="numeric" value="0"></label>
     <div id="me-componentes"></div>
+    <label class="me-campo"><span>Repertório do evento</span>
+      <select id="me-repertorio"></select></label>
     <label class="me-campo"><span>Observações</span>
       <input id="me-obs" type="text" maxlength="160" placeholder="Ex.: chegar 1h antes, som do local"></label>
     <p id="me-erro" class="config-nota"></p>
@@ -274,6 +277,6 @@
 </div>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=22" defer></script>
+<script src="app.js?v=23" defer></script>
 </body>
 </html>

@@ -348,3 +348,9 @@ pre{height:calc(100dvh - 205px)}
 #me-cancelar{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto)}
 #me-excluir{background:none;border:1px solid #f87171;box-shadow:none;color:#fecaca;margin-right:auto}
 input[type="date"],input[type="time"]{color-scheme:dark}
+
+.ev-repertorio{
+  display:block;width:100%;text-align:left;color:var(--muted);font-weight:700;
+  background:none;border:0;padding:.35rem .1rem;margin:.1rem 0 .4rem;
+}
+.ev-repertorio strong{color:var(--texto)}
