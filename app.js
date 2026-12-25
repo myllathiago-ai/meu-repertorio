@@ -429,7 +429,6 @@ function abrirFormEvento(evento = null) {
 function mostrarVisao(nova) {
   pararRolagem();
   visao = nova;
-  $('#resumo').classList.toggle('oculto', nova !== 'todas');
   $('#busca-caixa').classList.toggle('oculto', nova === 'evento' || nova === 'eventos');
   if (nova === 'evento') { repertorioAberto = false; $('#busca').value = ''; }
   document.querySelectorAll('[data-visao]').forEach((b) => b.classList.toggle('ativo', b.dataset.visao === nova));
@@ -970,8 +969,6 @@ async function iniciar() {
     const dados = await resposta.json();
     musicas = dados.songs || [];
     musicas.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
-    $('#resumo').textContent = `${musicas.length} músicas · samba e pagode · offline`;
-    $('#resumo').classList.toggle('oculto', visao !== 'todas');
     $('#busca-caixa').classList.toggle('oculto', visao === 'evento');
     persistir();
     renderLista();
