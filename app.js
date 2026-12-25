@@ -129,7 +129,7 @@ function renderRoteiro() {
   const termo = normalizar($('#busca').value.trim());
   const todos = listaAtiva().itens;
   const qtdMusicas = todos.reduce((n, i) => n + (i.tipo === 'musica' ? 1 : i.tipo === 'potpourri' ? i.musicas.length : 0), 0);
-  $('#status').textContent = `Roteiro de “${listaAtiva().nome}”: ${qtdMusicas} música(s), na ordem do show.`;
+  $('#status').textContent = '';
   const vazio = $('#vazio');
   vazio.classList.toggle('oculto', todos.length > 0);
   vazio.textContent = `“${listaAtiva().nome}” está vazio. Adicione músicas abrindo cada uma, e falas pelo botão “💬 Fala / descontração”.`;
