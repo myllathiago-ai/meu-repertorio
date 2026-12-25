@@ -301,7 +301,11 @@ function renderEventos() {
     $('#ev-titulo').textContent = aberto.nome || aberto.tipo || 'Evento';
     const info = $('#ev-info');
     info.innerHTML = '';
-    [aberto.tipo, formatarData(aberto.data), aberto.hora, aberto.local, aberto.obs]
+    [aberto.tipo, formatarData(aberto.data), aberto.hora, aberto.local,
+     (aberto.encontroLocal || aberto.encontroHora)
+       ? `📍 Encontro: ${[aberto.encontroLocal, aberto.encontroHora && `às ${aberto.encontroHora}`].filter(Boolean).join(' ')}`
+       : '',
+     aberto.obs]
       .filter(Boolean)
       .forEach((texto) => {
         const span = document.createElement('span');
@@ -412,6 +416,8 @@ function abrirFormEvento(evento = null) {
   $('#me-data').value = evento?.data || '';
   $('#me-hora').value = evento?.hora || '';
   $('#me-local').value = evento?.local || '';
+  $('#me-encontro-local').value = evento?.encontroLocal || '';
+  $('#me-encontro-hora').value = evento?.encontroHora || '';
   $('#me-obs').value = evento?.obs || '';
   $('#me-total').value = (evento?.componentes || []).length;
   $('#me-erro').textContent = '';
@@ -843,6 +849,8 @@ $('#me-salvar').addEventListener('click', () => {
     data: $('#me-data').value,
     hora: $('#me-hora').value,
     local: $('#me-local').value.trim(),
+    encontroLocal: $('#me-encontro-local').value.trim(),
+    encontroHora: $('#me-encontro-hora').value,
     obs: $('#me-obs').value.trim(),
     repertorioId: $('#me-repertorio').value || null,
     componentes,

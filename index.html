@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=24">
+<link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
 <header class="topo">
@@ -260,6 +260,12 @@
     </div>
     <label class="me-campo"><span>Local</span>
       <input id="me-local" type="text" maxlength="80" placeholder="Ex.: Salão Estrela, Osasco"></label>
+    <div class="me-linha">
+      <label class="me-campo"><span>Ponto de encontro</span>
+        <input id="me-encontro-local" type="text" maxlength="80" placeholder="Ex.: metrô Barra Funda"></label>
+      <label class="me-campo"><span>Horário do encontro</span>
+        <input id="me-encontro-hora" type="time"></label>
+    </div>
     <label class="me-campo"><span>Total de componentes</span>
       <input id="me-total" type="number" min="0" max="30" inputmode="numeric" value="0"></label>
     <div id="me-componentes"></div>
@@ -277,6 +283,6 @@
 </div>
 
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=24" defer></script>
+<script src="app.js?v=25" defer></script>
 </body>
 </html>
