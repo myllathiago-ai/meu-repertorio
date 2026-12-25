@@ -537,7 +537,7 @@ function passoRolagem(agora) {
   if (ultimoQuadro === null) ultimoQuadro = agora;
   const segundos = Math.min(0.1, (agora - ultimoQuadro) / 1000);
   ultimoQuadro = agora;
-  const pixelsPorSegundo = 12 * Math.pow(1.35, velocidade - 1);
+  const pixelsPorSegundo = 5 * Math.pow(1.45, velocidade - 1);
   posicaoRolagem += pixelsPorSegundo * segundos;
   const texto = $('#d-texto');
   texto.scrollTop = posicaoRolagem;
