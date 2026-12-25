@@ -974,7 +974,7 @@ async function iniciar() {
     renderLista();
     verificarRepertorioRecebido();
   } catch (erro) {
-    $('#resumo').textContent = 'Não foi possível carregar o repertório.';
+    $('#status').textContent = 'Não foi possível carregar o repertório.';
     $('#status').textContent = 'Confira a conexão na primeira abertura e tente de novo.';
     console.error(erro);
   }
