@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <header class="topo">
@@ -45,6 +45,7 @@
         <button id="lista-excluir" class="btn" type="button">Excluir</button>
         <button id="lista-fala" class="btn" type="button">💬 Fala / descontração</button>
         <button id="lista-potpourri" class="btn" type="button">🎶 Pot-pourri</button>
+        <button id="lista-compartilhar" class="btn" type="button">🔗 Compartilhar repertório</button>
       </div>
     </div>
     <div class="visualizacao" aria-label="Modo de visualização">
@@ -186,7 +187,21 @@
   </div>
 </div>
 
+<div id="modal-compartilhar" class="modal oculto" role="dialog" aria-modal="true" aria-label="Compartilhar repertório">
+  <div class="modal-caixa">
+    <h2>🔗 Compartilhar repertório</h2>
+    <p class="config-nota">Quem abrir este link recebe uma cópia deste repertório, com músicas, falas e pot-pourris na ordem do roteiro.</p>
+    <input id="comp-link" type="text" readonly>
+    <p id="comp-status" class="config-nota"></p>
+    <div class="modal-acoes">
+      <button id="comp-fechar" class="btn" type="button">Fechar</button>
+      <button id="comp-copiar" class="btn" type="button">Copiar link</button>
+      <button id="comp-enviar" class="btn" type="button">Compartilhar…</button>
+    </div>
+  </div>
+</div>
+
 <footer>Repertório somente para visualização · funciona offline após a primeira abertura</footer>
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
 </body>
 </html>

@@ -534,6 +534,85 @@ $('#pot-salvar').addEventListener('click', () => {
   $('#modal-potpourri').classList.add('oculto');
   persistir(); renderLista();
 });
+function codificarRepertorio(l) {
+  const dados = {
+    nome: l.nome,
+    itens: l.itens.map((i) => i.tipo === 'musica'
+      ? { t: 'm', id: i.id }
+      : i.tipo === 'potpourri'
+        ? { t: 'p', nome: i.nome || '', musicas: i.musicas }
+        : { t: 'f', texto: i.texto }),
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(dados));
+  let bin = '';
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodificarRepertorio(codigo) {
+  const b64 = codigo.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+$('#lista-compartilhar').addEventListener('click', () => {
+  const l = listaAtiva();
+  const link = `${location.origin}${location.pathname}?rep=${codificarRepertorio(l)}`;
+  $('#comp-link').value = link;
+  $('#comp-status').textContent = `Repertório “${l.nome}” · ${l.musicas.length} música(s) no roteiro.`;
+  $('#comp-enviar').classList.toggle('oculto', !navigator.share);
+  $('#modal-compartilhar').classList.remove('oculto');
+});
+$('#comp-fechar').addEventListener('click', () => $('#modal-compartilhar').classList.add('oculto'));
+$('#modal-compartilhar').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-compartilhar') e.target.classList.add('oculto');
+});
+$('#comp-copiar').addEventListener('click', async () => {
+  const campo = $('#comp-link');
+  try {
+    await navigator.clipboard.writeText(campo.value);
+    $('#comp-status').textContent = 'Link copiado. É só colar no WhatsApp e enviar.';
+  } catch {
+    campo.select();
+    $('#comp-status').textContent = 'Selecione o link acima e copie manualmente.';
+  }
+});
+$('#comp-enviar').addEventListener('click', async () => {
+  try {
+    await navigator.share({ title: `Repertório ${listaAtiva().nome}`, text: `Roteiro do repertório “${listaAtiva().nome}”`, url: $('#comp-link').value });
+  } catch { /* pessoa cancelou o compartilhamento */ }
+});
+function verificarRepertorioRecebido() {
+  const codigo = new URLSearchParams(location.search).get('rep');
+  if (!codigo) return;
+  let dados;
+  try { dados = decodificarRepertorio(codigo); } catch { return; }
+  if (!dados || !Array.isArray(dados.itens)) return;
+  const itens = [];
+  dados.itens.slice(0, 200).forEach((i) => {
+    if (i.t === 'm' && porId(i.id)) itens.push({ tipo: 'musica', id: i.id });
+    else if (i.t === 'f' && typeof i.texto === 'string' && i.texto.trim()) itens.push({ tipo: 'texto', texto: i.texto.slice(0, 300) });
+    else if (i.t === 'p' && Array.isArray(i.musicas)) {
+      const songs = i.musicas.filter((id) => porId(id)).slice(0, 20);
+      if (songs.length >= 2) itens.push({ tipo: 'potpourri', nome: String(i.nome || '').slice(0, 60), musicas: songs });
+    }
+  });
+  if (!itens.length) return;
+  const nome = String(dados.nome || 'Repertório recebido').slice(0, 60);
+  const qtd = itens.reduce((n, i) => n + (i.tipo === 'musica' ? 1 : i.tipo === 'potpourri' ? i.musicas.length : 0), 0);
+  pedirTexto({
+    titulo: '🎁 Repertório recebido',
+    descricao: `Você recebeu “${nome}”, com ${qtd} música(s) no roteiro. Quer salvar uma cópia nos seus repertórios?`,
+    rotuloSalvar: 'Salvar cópia',
+    semCampo: true,
+  }, () => {
+    const nova = { id: `lista-${Date.now()}`, nome, musicas: [], itens };
+    listas.push(nova);
+    listaAtivaId = nova.id;
+    persistir();
+    mostrarVisao('evento');
+  });
+  history.replaceState(null, '', location.pathname);
+}
 $('#lista-fala').addEventListener('click', () => {
   pedirTexto({
     titulo: '💬 Fala / descontração',
@@ -626,6 +705,7 @@ async function iniciar() {
     $('#resumo').textContent = `${musicas.length} músicas · samba e pagode · offline`;
     persistir();
     renderLista();
+    verificarRepertorioRecebido();
   } catch (erro) {
     $('#resumo').textContent = 'Não foi possível carregar o repertório.';
     $('#status').textContent = 'Confira a conexão na primeira abertura e tente de novo.';

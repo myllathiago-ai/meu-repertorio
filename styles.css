@@ -266,3 +266,5 @@ pre.cifra{white-space:pre-wrap;overflow-x:hidden;overflow-wrap:anywhere}
 #pot-cancelar{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto)}
 
 #mt-cancelar{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto)}
+
+#comp-fechar{background:var(--vidro-forte);border:1px solid var(--borda);box-shadow:none;color:var(--texto)}
