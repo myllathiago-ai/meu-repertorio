@@ -1,16 +1,20 @@
 'use strict';
-const CACHE = 'meu-repertorio-v4-rolagem-automatica-2026-12-25';
+const CACHE = 'meu-repertorio-v5-rolagem-automatica-2026-12-25';
 const ARQUIVOS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=5',
+  './app.js?v=5',
   './manifest.webmanifest',
   './data/songs.json',
   './icons/icon.svg',
 ];
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(ARQUIVOS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -22,8 +26,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cacheado) => {
-      const rede = fetch(event.request).then((resposta) => {
+    caches.match(event.request).then((cacheado) => {
+      const rede = fetch(new Request(event.request, { cache: 'no-cache' })).then((resposta) => {
         if (resposta.ok && new URL(event.request.url).origin === self.location.origin) {
           const copia = resposta.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copia));
